@@ -132,8 +132,8 @@
     "updatedAt": "2026-11-10 12:02",
     "updatedTs": 1794304920000,
     "accountState": {
-      "updatedTs": 1795865078705,
-      "subUsersUpdatedAt": 1794779202437,
+      "updatedTs": 1795977303392,
+      "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
         "prof-bedroom": 1794494898603,
@@ -149,8 +149,6 @@
           "id": "prof-main",
           "name": "BENSAHAL TV",
           "color": "#b91c1c",
-          "avatarKey": "king",
-          "avatarImage": "",
           "isKids": false,
           "isPrimary": true,
           "parentalControl": {
@@ -158,116 +156,137 @@
             "actionMode": "blur_mute",
             "profanityMode": "mute_censor",
             "sensitivity": "balanced",
-            "blurPx": 22,
-            "updatedAt": 1794779202437,
             "categories": {
-              "sex": false,
+              "sex": true,
               "violence": false,
-              "profanity": false,
-              "drugs": false,
+              "profanity": true,
+              "drugs": true,
               "horror": false
-            }
+            },
+            "blurPx": 22,
+            "updatedAt": 0
           },
+          "avatarKey": "initial",
           "avatarUrl": ""
         },
         {
-          "id": "prof-1794773247760",
+          "id": "prof-1794166536010",
+          "name": "אילן",
+          "color": "#334155",
+          "isKids": false,
+          "isPrimary": false,
+          "parentalControl": {
+            "enabled": false,
+            "actionMode": "skip",
+            "profanityMode": "mute_censor",
+            "sensitivity": "balanced",
+            "categories": {
+              "sex": true,
+              "violence": true,
+              "profanity": true,
+              "drugs": true,
+              "horror": false
+            },
+            "blurPx": 22,
+            "updatedAt": 0
+          },
+          "avatarKey": "initial",
+          "avatarUrl": ""
+        },
+        {
+          "id": "prof-1794166543582",
           "name": "איה",
-          "color": "#be185d",
-          "avatarKey": "star",
-          "avatarImage": "",
+          "color": "#3f3f46",
           "isKids": false,
           "isPrimary": false,
           "parentalControl": {
             "enabled": false,
-            "actionMode": "blur_mute",
+            "actionMode": "skip",
             "profanityMode": "mute_censor",
             "sensitivity": "balanced",
-            "blurPx": 22,
-            "updatedAt": 0,
             "categories": {
               "sex": true,
-              "violence": false,
-              "profanity": false,
-              "drugs": false,
+              "violence": true,
+              "profanity": true,
+              "drugs": true,
               "horror": false
-            }
+            },
+            "blurPx": 22,
+            "updatedAt": 0
           },
+          "avatarKey": "initial",
           "avatarUrl": ""
         },
         {
-          "id": "prof-1794773258268",
+          "id": "prof-1794166553435",
           "name": "אלדר",
-          "color": "#1e40af",
-          "avatarKey": "gamer",
-          "avatarImage": "",
+          "color": "#475569",
           "isKids": false,
           "isPrimary": false,
           "parentalControl": {
             "enabled": false,
-            "actionMode": "blur_mute",
+            "actionMode": "skip",
             "profanityMode": "mute_censor",
             "sensitivity": "balanced",
-            "blurPx": 22,
-            "updatedAt": 0,
             "categories": {
               "sex": true,
-              "violence": false,
-              "profanity": false,
-              "drugs": false,
+              "violence": true,
+              "profanity": true,
+              "drugs": true,
               "horror": false
-            }
+            },
+            "blurPx": 22,
+            "updatedAt": 0
           },
+          "avatarKey": "initial",
           "avatarUrl": ""
         },
         {
-          "id": "prof-1794773265526",
+          "id": "prof-1794166559616",
           "name": "שקד",
-          "color": "#047857",
-          "avatarKey": "music",
-          "avatarImage": "",
+          "color": "#52525b",
           "isKids": false,
           "isPrimary": false,
           "parentalControl": {
             "enabled": false,
-            "actionMode": "blur_mute",
+            "actionMode": "skip",
             "profanityMode": "mute_censor",
             "sensitivity": "balanced",
-            "blurPx": 22,
-            "updatedAt": 0,
             "categories": {
               "sex": true,
-              "violence": false,
-              "profanity": false,
-              "drugs": false,
+              "violence": true,
+              "profanity": true,
+              "drugs": true,
               "horror": false
-            }
+            },
+            "blurPx": 22,
+            "updatedAt": 0
           },
+          "avatarKey": "initial",
           "avatarUrl": ""
         },
         {
-          "id": "prof-1794773270494",
+          "id": "prof-1794166564722",
           "name": "שי",
-          "color": "#6d28d9",
-          "avatarKey": "astronaut",
-          "avatarImage": "",
+          "color": "#64748b",
           "isKids": false,
           "isPrimary": false,
           "parentalControl": {
             "enabled": false,
-            "actionMode": "blur_mute",
+            "actionMode": "skip",
             "profanityMode": "mute_censor",
             "sensitivity": "balanced",
-            "blurPx": 22,
-            "updatedAt": 0,
             "categories": {
               "sex": true,
-              "violence": false,
-              "profanity": false,
-              "drugs": false,
+              "violence": true,
+              "profanity": true,
+              "drugs": true,
               "horror": false
-            }
+            },
+            "blurPx": 22,
+            "updatedAt": 0
           },
+          "avatarKey": "initial",
           "avatarUrl": ""
         }
       ],
@@ -289,82 +308,6 @@
             "movie-662707",
             "movie-1101412"
           ],
-          "progress": {
-            "movie-1127384": {
-              "id": "movie-1127384",
-              "imdbId": "tt29516222",
-              "tmdbId": "1127384",
-              "title": "מים עמוקים",
-              "currentTime": 98,
-              "duration": 6386,
-              "percent": 3,
-              "season": 1,
-              "episode": 1,
-              "updatedAt": 1795741047189,
-              "snapshot": {
-                "id": "movie-1127384",
-                "imdbId": "tt29516222",
-                "tmdbId": "1127384",
-                "type": "movie",
-                "title": "מים עמוקים",
-                "originalTitle": "Deep Water",
-                "year": "2026",
-                "rating": "7.3",
-                "runtimeHe": "שעתיים",
-                "ageRating": "16+",
-                "overview": "מותחן אימה עם ארון אקהרט ובן קינגסלי. טיסה בינלאומית מלוס אנג'לס לשנגחאי מבצעת נחיתת חירום בלב האוקיינוס השקט עקב תקלה קשה. הניצולים נותרים מנותקים בים ועליהם להילחם על חייהם מול סכנות קטלניות במים כדי לשרוד.",
-                "poster": "https://image.tmdb.org/t/p/w500/ZWHxL2ETItcZzeVsVfs6gv3SZ7.jpg",
-                "backdrop": "https://image.tmdb.org/t/p/w1280/szKv713FcUXx6hcfdY369vtkmzr.jpg",
-                "cardBackdrop": "https://image.tmdb.org/t/p/w500/szKv713FcUXx6hcfdY369vtkmzr.jpg",
-                "genres": [
-                  "horror",
-                  "thriller",
-                  "action"
-                ],
-                "genresHe": [
-                  "אימה",
-                  "מותחנים",
-                  "אקשן והרפתקאות"
-                ],
-                "seasonsCount": 0
-              }
-            },
-            "movie-1101412": {
-              "id": "movie-1101412",
-              "imdbId": "tt31192372",
-              "tmdbId": "1101412",
-              "title": "תלויה באוויר 2",
-              "currentTime": 227,
-              "duration": 5842,
-              "percent": 4,
-              "season": 1,
-              "episode": 1,
-              "updatedAt": 1795865060341,
-              "snapshot": {
-                "id": "movie-1101412",
-                "imdbId": "tt31192372",
-                "tmdbId": "1101412",
-                "type": "movie",
-                "title": "תלויה באוויר 2",
-                "originalTitle": "Fall 2: Deadpoint",
-                "year": "2026",
-                "rating": "7.2",
-                "runtimeHe": "שעתיים",
-                "ageRating": "14+",
-                "overview": "אחר מות אחותה שיילו, ג'אקס האנטר מתיידדת עם חברתה הנועזת של שיילו – לוס, והשתיים מחליטות לבצע את \"הליכת הקרש\" המסוכנת של הר קוואן בתאילנד. כשמפולת סלעים לוכדת אותן על קרש צר בגובה 900 מטר מעל הקרקע, ג'אקס מוכרחה להתמודד עם פחדיה כדי לשרוד.",
-                "poster": "https://image.tmdb.org/t/p/w500/gp0Be4F9lnaxX8NwTLwsELdIqoF.jpg",
-                "backdrop": "https://image.tmdb.org/t/p/w1280/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
-                "cardBackdrop": "https://image.tmdb.org/t/p/w500/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
-                "genres": [
-                  "thriller"
-                ],
-                "genresHe": [
-                  "מותחנים"
-                ],
-                "seasonsCount": 0
-              }
-            }
-          },
           "watchlistSnapshots": {
             "tt10577736": {
               "id": "tt10577736",
@@ -804,6 +747,82 @@
             }
           },
           "watchlistUpdatedAt": 1795865078705,
+          "progress": {
+            "movie-1127384": {
+              "id": "movie-1127384",
+              "imdbId": "tt29516222",
+              "tmdbId": "1127384",
+              "title": "מים עמוקים",
+              "currentTime": 98,
+              "duration": 6386,
+              "percent": 3,
+              "season": 1,
+              "episode": 1,
+              "updatedAt": 1795741047189,
+              "snapshot": {
+                "id": "movie-1127384",
+                "imdbId": "tt29516222",
+                "tmdbId": "1127384",
+                "type": "movie",
+                "title": "מים עמוקים",
+                "originalTitle": "Deep Water",
+                "year": "2026",
+                "rating": "7.3",
+                "runtimeHe": "שעתיים",
+                "ageRating": "16+",
+                "overview": "מותחן אימה עם ארון אקהרט ובן קינגסלי. טיסה בינלאומית מלוס אנג'לס לשנגחאי מבצעת נחיתת חירום בלב האוקיינוס השקט עקב תקלה קשה. הניצולים נותרים מנותקים בים ועליהם להילחם על חייהם מול סכנות קטלניות במים כדי לשרוד.",
+                "poster": "https://image.tmdb.org/t/p/w500/ZWHxL2ETItcZzeVsVfs6gv3SZ7.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+                "genres": [
+                  "horror",
+                  "thriller",
+                  "action"
+                ],
+                "genresHe": [
+                  "אימה",
+                  "מותחנים",
+                  "אקשן והרפתקאות"
+                ],
+                "seasonsCount": 0
+              }
+            },
+            "movie-1101412": {
+              "id": "movie-1101412",
+              "imdbId": "tt31192372",
+              "tmdbId": "1101412",
+              "title": "תלויה באוויר 2",
+              "currentTime": 240,
+              "duration": 5842,
+              "percent": 4,
+              "season": 1,
+              "episode": 1,
+              "updatedAt": 1795976697268,
+              "snapshot": {
+                "id": "movie-1101412",
+                "imdbId": "tt31192372",
+                "tmdbId": "1101412",
+                "type": "movie",
+                "title": "תלויה באוויר 2",
+                "originalTitle": "Fall 2: Deadpoint",
+                "year": "2026",
+                "rating": "7.2",
+                "runtimeHe": "שעתיים",
+                "ageRating": "14+",
+                "overview": "אחר מות אחותה שיילו, ג'אקס האנטר מתיידדת עם חברתה הנועזת של שיילו – לוס, והשתיים מחליטות לבצע את \"הליכת הקרש\" המסוכנת של הר קוואן בתאילנד. כשמפולת סלעים לוכדת אותן על קרש צר בגובה 900 מטר מעל הקרקע, ג'אקס מוכרחה להתמודד עם פחדיה כדי לשרוד.",
+                "poster": "https://image.tmdb.org/t/p/w500/gp0Be4F9lnaxX8NwTLwsELdIqoF.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+                "genres": [
+                  "thriller"
+                ],
+                "genresHe": [
+                  "מותחנים"
+                ],
+                "seasonsCount": 0
+              }
+            }
+          },
           "deletedProgressIds": {
             "27": 1794432189831,
             "278": 1794686259883,
@@ -817,6 +836,7 @@
             "10580": 1794770938868,
             "15976": 1794778866125,
             "24611": 1794776669508,
+            "48650": 1795977303392,
             "69557": 1794698934882,
             "95396": 1794698940923,
             "96677": 1795134759260,
@@ -854,6 +874,7 @@
             "tt43612870": 1794432217226,
             "movie-1568027": 1794432217226,
             "series-1568027": 1794432217226,
+            "tt4565380": 1794698934882,
             "tt8190688": 1794432225027,
             "tt1745960": 1794432225027,
             "tt6263850": 1794686262083,
@@ -877,7 +898,6 @@
             "series-1413": 1794686264301,
             "tt1844624": 1794686264301,
             "movie-1413": 1794686264301,
-            "tt4565380": 1794698934882,
             "movie-301528": 1794698933987,
             "tt1979376": 1794698933987,
             "series-301528": 1794698933987,
@@ -948,44 +968,49 @@
             "series-1127384": 1795740906389,
             "movie-662707": 1795741291231,
             "tt1742179": 1795741291231,
-            "series-662707": 1795741291231
+            "series-662707": 1795741291231,
+            "movie-48650": 1795977303392,
+            "tt1263750": 1795977303392,
+            "series-48650": 1795977303392
           },
           "progressClearedAt": 1794432225027
         },
         "prof-1794166536010": {
           "watchlist": [],
-          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
+          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166543582": {
           "watchlist": [],
-          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
+          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166553435": {
           "watchlist": [],
-          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
+          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166559616": {
           "watchlist": [],
-          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
+          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166564722": {
           "watchlist": [],
+          "watchlistSnapshots": {},
+          "watchlistUpdatedAt": 0,
           "progress": {
             "27": {
               "id": "27",
@@ -1147,8 +1172,6 @@
               }
             }
           },
-          "watchlistSnapshots": {},
-          "watchlistUpdatedAt": 0,
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
