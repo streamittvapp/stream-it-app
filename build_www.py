@@ -45,7 +45,7 @@ def build_www() -> None:
     and_data = os.path.join(ANDROID_PUBLIC_DIR, "data")
     os.makedirs(dst_data, exist_ok=True)
     os.makedirs(and_data, exist_ok=True)
-    for data_fname in ("hebrew_catalog.json", "accounts_vault.json"):
+    for data_fname in ("hebrew_catalog.json", "accounts_vault.json", "cloud_streams.json"):
         data_file = os.path.join(src_data, data_fname)
         if os.path.exists(data_file):
             shutil.copy2(data_file, os.path.join(dst_data, data_fname))

@@ -235,16 +235,16 @@ public class StreamItEmbeddedServer {
             return cached.value;
         }
 
-        // Priority 1: Combine p9fx (Vertex 1080p CloudFront DASH) + w7dn (Nebula 1080p Original Audio HLS); NEVER allow dubbed "vjej"!
+        // Priority 1: Prioritize w7dn (Nebula 1920x1080 5Mbps Original Audio HLS) first; reject any 480p p9fx streams and dubbed "vjej"!
         if (!tmdbId.isEmpty()) {
             String[] vidoraHosts = new String[]{"https://cdn.vidspark.to"};
             String[] vidoraSources;
             if ("p9fx".equals(prefSrc)) {
                 vidoraSources = new String[]{"p9fx"};
             } else if ("w7dn".equals(prefSrc)) {
-                vidoraSources = new String[]{"w7dn", "w7dn"};
+                vidoraSources = new String[]{"w7dn"};
             } else {
-                vidoraSources = new String[]{"p9fx", "w7dn", "w7dn"};
+                vidoraSources = new String[]{"w7dn", "p9fx"};
             }
             for (int attemptIdx = 0; attemptIdx < vidoraSources.length; attemptIdx++) {
                 String srcKey = vidoraSources[attemptIdx];
@@ -285,6 +285,24 @@ public class StreamItEmbeddedServer {
                                     || rawLower.contains("hakunaymatata.com/resource/")
                                     || rawLower.contains("hakunaymatata.com%2fresource%2f");
                             boolean isCloudFrontDashBlob = rawStreamUrl.contains("dash-mpd") && rawStreamUrl.contains("blob=");
+                            if (isCloudFrontDashBlob) {
+                                try {
+                                    int bIdx = rawStreamUrl.indexOf("blob=");
+                                    String bPart = rawStreamUrl.substring(bIdx + 5);
+                                    int ampIdx = bPart.indexOf('&');
+                                    if (ampIdx > 0) bPart = bPart.substring(0, ampIdx);
+                                    bPart = URLDecoder.decode(bPart, "UTF-8").replace('-', '+').replace('_', '/');
+                                    while (bPart.length() % 4 != 0) bPart += "=";
+                                    String blobJsonStr = new String(Base64.decode(bPart, Base64.DEFAULT), StandardCharsets.UTF_8);
+                                    String blobLower = blobJsonStr.toLowerCase();
+                                    // Reject degraded 480p / low-bitrate p9fx streams
+                                    if (blobLower.contains("/low/") || blobLower.contains("/480p/") || blobLower.contains("_480_h265_")) {
+                                        isBrokenOrDubbed = true;
+                                        isCloudFrontDashBlob = false;
+                                    }
+                                } catch (Exception ignoredBlob) {
+                                }
+                            }
                             if (isBrokenOrDubbed || (!isCloudFrontDashBlob && (!rawStreamUrl.startsWith("http") || rawStreamUrl.contains(".mpd") || rawStreamUrl.contains("/dash-")))) {
                                 JSONArray quals = s0.optJSONArray("qualities");
                                 if (quals == null) quals = vpObj.optJSONArray("qualities");
@@ -535,11 +553,12 @@ public class StreamItEmbeddedServer {
                 return;
             }
 
+            int payloadOffset = 0;
             if (rawBytes.length > 64 && rawBytes[0] == (byte) 0x89 && rawBytes[1] == (byte) 0x50
                     && rawBytes[2] == (byte) 0x4E && rawBytes[3] == (byte) 0x47 && rawBytes[64] == (byte) 0x47) {
-                rawBytes = Arrays.copyOfRange(rawBytes, 64, rawBytes.length);
+                payloadOffset = 64;
             }
-            sendResponse(out, 200, "video/mp2t", rawBytes);
+            sendResponseRange(out, 200, "video/mp2t", rawBytes, payloadOffset, rawBytes.length - payloadOffset);
         } catch (Exception e) {
             byte[] err = ("{\"ok\":false,\"error\":\"" + e.getMessage() + "\"}").getBytes(StandardCharsets.UTF_8);
             sendResponse(out, 502, "application/json; charset=utf-8", err);
@@ -738,11 +757,15 @@ public class StreamItEmbeddedServer {
     }
 
     private void sendResponse(OutputStream out, int statusCode, String contentType, byte[] body) throws Exception {
+        sendResponseRange(out, statusCode, contentType, body, 0, body != null ? body.length : 0);
+    }
+
+    private void sendResponseRange(OutputStream out, int statusCode, String contentType, byte[] body, int offset, int length) throws Exception {
         String statusText = statusCode == 200 ? "OK" : statusCode == 204 ? "No Content" : "Error";
         StringBuilder headers = new StringBuilder();
         headers.append("HTTP/1.1 ").append(statusCode).append(" ").append(statusText).append("\r\n");
         headers.append("Content-Type: ").append(contentType).append("\r\n");
-        headers.append("Content-Length: ").append(body.length).append("\r\n");
+        headers.append("Content-Length: ").append(length).append("\r\n");
         headers.append("Access-Control-Allow-Origin: *\r\n");
         headers.append("Access-Control-Allow-Private-Network: true\r\n");
         headers.append("Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n");
@@ -750,8 +773,8 @@ public class StreamItEmbeddedServer {
         headers.append("Cache-Control: no-store\r\n");
         headers.append("Connection: close\r\n\r\n");
         out.write(headers.toString().getBytes(StandardCharsets.UTF_8));
-        if (body.length > 0) {
-            out.write(body);
+        if (body != null && length > 0) {
+            out.write(body, offset, length);
         }
         out.flush();
     }

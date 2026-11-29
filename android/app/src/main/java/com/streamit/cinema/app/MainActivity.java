@@ -398,73 +398,20 @@ public class MainActivity extends BridgeActivity {
                 String cachedCloudVersion = prefs.getString("cached_cloud_version", INSTALLED_APP_VERSION);
 
                 if (!cloudVersion.equals(cachedCloudVersion)) {
-                    long now = System.currentTimeMillis();
-                    CloudHttpResponse cssRes = !cloudBaseUrl.isEmpty()
-                            ? fetchUrlFollowRedirects(cloudBaseUrl + "styles.css?t=" + now)
-                            : fetchUrlFollowRedirects("https://is.gd/streamittv_css");
-                    CloudHttpResponse navRes = !cloudBaseUrl.isEmpty()
-                            ? fetchUrlFollowRedirects(cloudBaseUrl + "tv-navigation.js?t=" + now)
-                            : fetchUrlFollowRedirects("https://is.gd/streamittv_nav");
-                    CloudHttpResponse jsRes = !cloudBaseUrl.isEmpty()
-                            ? fetchUrlFollowRedirects(cloudBaseUrl + "app.js?t=" + now)
-                            : fetchUrlFollowRedirects("https://is.gd/streamittv_js");
-                    CloudHttpResponse htmlRes = !cloudBaseUrl.isEmpty()
-                            ? fetchUrlFollowRedirects(cloudBaseUrl + "index.html?t=" + now)
-                            : null;
-
-                    File otaDir = new File(getFilesDir(), "ota_live");
-                    if (!otaDir.exists()) {
-                        otaDir.mkdirs();
-                    }
-
-                    final String cssText = (cssRes != null && cssRes.text != null) ? cssRes.text : "";
-                    final String navText = (navRes != null && navRes.text != null) ? navRes.text : "";
-                    final String jsText = (jsRes != null && jsRes.text != null) ? jsRes.text : "";
-                    final String htmlText = (htmlRes != null && htmlRes.text != null) ? htmlRes.text : "";
-
-                    if (!cssText.isEmpty()) writeStringToFile(new File(otaDir, "styles.css"), cssText);
-                    if (!navText.isEmpty()) writeStringToFile(new File(otaDir, "tv-navigation.js"), navText);
-                    if (!jsText.isEmpty()) writeStringToFile(new File(otaDir, "app.js"), jsText);
-                    if (!htmlText.isEmpty()) writeStringToFile(new File(otaDir, "index.html"), htmlText);
-
-                    if (!cssText.isEmpty() && !jsText.isEmpty()) {
-                        prefs.edit().putString("cached_cloud_version", cloudVersion).apply();
-                        final String cssB64 = Base64.encodeToString(cssText.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
-                        final String navB64 = Base64.encodeToString(navText.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
-                        final String jsB64 = Base64.encodeToString(jsText.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
-
-                        runOnUiThread(() -> {
-                            if (getBridge() != null && getBridge().getWebView() != null) {
-                                WebView wv = getBridge().getWebView();
-                                String injectScript = "(function(){"
-                                        + "try {"
-                                        + "var dec = function(b){ return decodeURIComponent(escape(window.atob(b))); };"
-                                        + "var css = dec('" + cssB64 + "');"
-                                        + "var nav = dec('" + navB64 + "');"
-                                        + "var js = dec('" + jsB64 + "');"
-                                        + "try {"
-                                        + "for(var i=localStorage.length-1;i>=0;i--){"
-                                        + "var k=localStorage.key(i);"
-                                        + "if(k&&(k.indexOf('streamit_enriched_catalog_cache_')===0||k.indexOf('streamit_catalog_cache_')===0||k==='streamit_cloud_vault_v9'))localStorage.removeItem(k);"
-                                        + "}"
-                                        + "} catch(eClean){}"
-                                        + "localStorage.removeItem('streamit_ota_css_v9');"
-                                        + "localStorage.removeItem('streamit_ota_tv_nav_v9');"
-                                        + "localStorage.removeItem('streamit_ota_app_js_v9');"
-                                        + "localStorage.setItem('streamit_ota_css_v9', css);"
-                                        + "if(nav) localStorage.setItem('streamit_ota_tv_nav_v9', nav);"
-                                        + "localStorage.setItem('streamit_ota_app_js_v9', js);"
-                                        + "localStorage.setItem('streamit_ota_version_v9', '" + cloudVersion + "');"
-                                        + "var st = document.getElementById('streamit-ota-live-style');"
-                                        + "if(!st){ st = document.createElement('style'); st.id = 'streamit-ota-live-style'; document.head.appendChild(st); }"
-                                        + "st.textContent = css;"
-                                        + "window.location.reload();"
-                                        + "} catch(e){}"
-                                        + "})();";
-                                wv.evaluateJavascript(injectScript, null);
-                            }
-                        });
-                    }
+                    prefs.edit().putString("cached_cloud_version", cloudVersion).apply();
+                    // Purge any legacy 1.4MB localStorage OTA blobs without freezing the UI or triggering mid-session reload
+                    runOnUiThread(() -> {
+                        if (getBridge() != null && getBridge().getWebView() != null) {
+                            WebView wv = getBridge().getWebView();
+                            String cleanScript = "(function(){ try {"
+                                    + "localStorage.removeItem('streamit_ota_css_v9');"
+                                    + "localStorage.removeItem('streamit_ota_tv_nav_v9');"
+                                    + "localStorage.removeItem('streamit_ota_app_js_v9');"
+                                    + "localStorage.setItem('streamit_ota_version_v9', '" + cloudVersion + "');"
+                                    + "} catch(e){} })();";
+                            wv.evaluateJavascript(cleanScript, null);
+                        }
+                    });
                 }
 
                 // Auto-trigger native APK update if native_apk_version in cloud is strictly newer than installed

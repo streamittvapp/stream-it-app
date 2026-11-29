@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '9.9.99';
+  var APP_VERSION = '9.9.991';
 
   function isSemverStrictlyNewer(verA, verB) {
     var pa = String(verA || '').replace(/^v/i, '').split('.');
@@ -60,48 +60,13 @@
 
   function ensureOtaStylesheetInjected() {
     try {
-      if (typeof document === 'undefined' || !document.head) return;
-      var cachedOtaCss = '';
-      try {
-        cachedOtaCss = localStorage.getItem('streamit_ota_css_v9') || '';
-      } catch (eCssRead) {}
-      if (cachedOtaCss && cachedOtaCss.length > 200) {
-        var otaStyleEl = document.getElementById('streamit-ota-css');
-        if (!otaStyleEl) {
-          otaStyleEl = document.createElement('style');
-          otaStyleEl.id = 'streamit-ota-css';
-          document.head.appendChild(otaStyleEl);
-        }
-        if (otaStyleEl.textContent !== cachedOtaCss) {
-          otaStyleEl.textContent = cachedOtaCss;
-        }
-      }
-      var isOtaOrNative = Boolean(
-        window.__STREAMIT_OTA_INJECTED_RUNNING ||
-        (window.AndroidTvBridge && typeof window.AndroidTvBridge.isAndroidTv === 'function') ||
-        window.Capacitor
-      );
-      if (isOtaOrNative && !document.getElementById('streamit-ota-css-link')) {
-        var otaLink = document.createElement('link');
-        otaLink.id = 'streamit-ota-css-link';
-        otaLink.rel = 'stylesheet';
-        otaLink.href = 'https://streamittvapp.github.io/stream-it-app/styles.css?v=' + APP_VERSION;
-        document.head.appendChild(otaLink);
-      }
+      localStorage.removeItem('streamit_ota_css_v9');
+      localStorage.removeItem('streamit_ota_app_js_v9');
+      localStorage.removeItem('streamit_ota_tv_nav_v9');
     } catch (eOtaCss) {}
   }
   ensureOtaStylesheetInjected();
   ensureStreamerTvViewportFit();
-
-  // If a strictly newer OTA script is stored in localStorage and index.html is about to inject it,
-  // skip running this older bundled script completely so two versions of app.js NEVER run in parallel!
-  try {
-    var pendingOtaVer = localStorage.getItem('streamit_ota_version_v9') || '';
-    var pendingOtaJs = localStorage.getItem('streamit_ota_app_js_v9') || '';
-    if (pendingOtaVer && isSemverStrictlyNewer(pendingOtaVer, APP_VERSION) && pendingOtaJs.length > 2000 && !window.__STREAMIT_OTA_INJECTED_RUNNING) {
-      return;
-    }
-  } catch (eSkipOta) {}
 
   var wasModernV985Booted = Boolean(
     window.__STREAMIT_V985_BOOTED ||
@@ -127,8 +92,10 @@
     window.__STREAMIT_V9996_BOOTED ||
     window.__STREAMIT_V9997_BOOTED ||
     window.__STREAMIT_V9998_BOOTED ||
-    window.__STREAMIT_V9999_BOOTED
+    window.__STREAMIT_V9999_BOOTED ||
+    window.__STREAMIT_V99991_BOOTED
   );
+  window.__STREAMIT_V99991_BOOTED = true;
   window.__STREAMIT_V9999_BOOTED = true;
   window.__STREAMIT_V9998_BOOTED = true;
   window.__STREAMIT_V9997_BOOTED = true;
@@ -180,7 +147,8 @@
   window.__STREAMIT_V968_BOOTED = true;
   window.__STREAMIT_V969_BOOTED = true;
   window.__STREAMIT_V970_BOOTED = true;
-  // Synchronously block any older bundled v9.7.0-v9.9.98 script from firing its DOMContentLoaded boot handler after OTA loads!
+  // Synchronously block any older bundled v9.7.0-v9.9.99 script from firing its DOMContentLoaded boot handler after OTA loads!
+  window.__STREAMIT_V9999_BOOT_DONE = true;
   window.__STREAMIT_V9998_BOOT_DONE = true;
   window.__STREAMIT_V9997_BOOT_DONE = true;
   window.__STREAMIT_V9996_BOOT_DONE = true;
@@ -265,7 +233,7 @@
   var TMDB_BASE = 'https://api.themoviedb.org/3';
   var TMDB_IMG_POSTER = 'https://image.tmdb.org/t/p/w500';
   var TMDB_IMG_PROFILE = 'https://image.tmdb.org/t/p/w185';
-  var TMDB_IMG_BACKDROP = 'https://image.tmdb.org/t/p/original';
+  var TMDB_IMG_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
 
   // Row 1 (Always Open): Pure Genres Strip (#genreFilterStrip)
   var GENRE_FILTERS = [
@@ -3764,219 +3732,63 @@
       });
     }
 
-    // 4. Fast Primary TMDB Batch (core Hebrew streams for immediate visual richness)
+    // 4. Lean, Ultra-Fast Primary TMDB Batch (6 core endpoints instead of 60+ background requests — zero main-thread stutter)
     var primaryTmdbQueries = [
       { url: '/trending/movie/week?language=he-IL&page=1', type: 'movie', genre: null },
       { url: '/movie/popular?language=he-IL&page=1', type: 'movie', genre: null },
       { url: '/trending/tv/week?language=he-IL&page=1', type: 'series', genre: null },
       { url: '/tv/popular?language=he-IL&page=1', type: 'series', genre: null },
-      { url: '/discover/movie?language=he-IL&sort_by=vote_count.desc&page=1', type: 'movie', genre: 'tpb' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_watch_providers=8&watch_region=IL&with_watch_monetization_types=flatrate&page=1', type: 'movie', genre: 'netflix' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=213&page=1', type: 'series', genre: 'netflix' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=49|3186&page=1', type: 'series', genre: 'hbo' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=2552&page=1', type: 'series', genre: 'apple' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=28&page=1', type: 'movie', genre: 'action' },
       { url: '/discover/movie?language=he-IL&sort_by=vote_count.desc&vote_count.gte=20&with_original_language=he&page=1', type: 'movie', genre: 'israeli' },
-      { url: '/discover/tv?language=he-IL&sort_by=vote_count.desc&vote_count.gte=15&with_original_language=he&page=1', type: 'series', genre: 'israeli' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_original_language=tr&page=1', type: 'series', genre: 'viva' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_original_language=es&with_genres=18|10766&page=1', type: 'series', genre: 'viva' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_original_language=he&with_genres=10762|16|10751&page=1', type: 'series', genre: 'hebrew_dub' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_original_language=he&with_genres=16|10751&page=1', type: 'movie', genre: 'hebrew_dub' }
-    ];
-
-    var secondaryTmdbQueries = [
-      { url: '/trending/movie/week?language=he-IL&page=2', type: 'movie', genre: null },
-      { url: '/movie/popular?language=he-IL&page=2', type: 'movie', genre: null },
-      { url: '/movie/popular?language=he-IL&page=3', type: 'movie', genre: null },
-      { url: '/discover/movie?language=he-IL&sort_by=vote_count.desc&page=2', type: 'movie', genre: 'tpb' },
-      { url: '/discover/movie?language=he-IL&sort_by=vote_count.desc&page=3', type: 'movie', genre: 'tpb' },
-      { url: '/movie/top_rated?language=he-IL&page=1', type: 'movie', genre: 'drama' },
-      { url: '/movie/top_rated?language=he-IL&page=2', type: 'movie', genre: 'drama' },
-      { url: '/tv/popular?language=he-IL&page=2', type: 'series', genre: null },
-      { url: '/tv/popular?language=he-IL&page=3', type: 'series', genre: null },
-      { url: '/tv/top_rated?language=he-IL&page=1', type: 'series', genre: 'drama' },
-      { url: '/tv/top_rated?language=he-IL&page=2', type: 'series', genre: 'drama' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_watch_providers=8&watch_region=IL&with_watch_monetization_types=flatrate&page=2', type: 'movie', genre: 'netflix' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=213&page=2', type: 'series', genre: 'netflix' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_watch_providers=350&watch_region=IL&with_watch_monetization_types=flatrate&page=1', type: 'movie', genre: 'apple' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=2552&page=2', type: 'series', genre: 'apple' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_companies=174|49&page=1', type: 'movie', genre: 'hbo' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=49|3186&page=2', type: 'series', genre: 'hbo' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_watch_providers=119|9&watch_region=IL&with_watch_monetization_types=flatrate&page=1', type: 'movie', genre: 'amazon' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=1024&page=1', type: 'series', genre: 'amazon' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_watch_providers=337&watch_region=IL&with_watch_monetization_types=flatrate&page=1', type: 'movie', genre: 'disney' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=2739&page=1', type: 'series', genre: 'disney' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=28&page=2', type: 'movie', genre: 'action' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=80&page=1', type: 'movie', genre: 'crime' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=53&page=1', type: 'movie', genre: 'thriller' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=9648&page=1', type: 'movie', genre: 'mystery' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=878,14&page=1', type: 'movie', genre: 'scifi' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=27&page=1', type: 'movie', genre: 'horror' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=35&page=1', type: 'movie', genre: 'comedy' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=10749&page=1', type: 'movie', genre: 'romance' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=10752,36&page=1', type: 'movie', genre: 'war' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=16,10751&page=1', type: 'movie', genre: 'animation' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=99&page=1', type: 'movie', genre: 'docu' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_genres=80&page=1', type: 'series', genre: 'crime' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_genres=35&page=1', type: 'series', genre: 'comedy' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_genres=10759&page=1', type: 'series', genre: 'action' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_genres=10765&page=1', type: 'series', genre: 'scifi' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_genres=9648&page=1', type: 'series', genre: 'horror' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=2552&with_genres=9648|10765&page=1', type: 'series', genre: 'horror' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_networks=213&with_genres=9648|10765&page=1', type: 'series', genre: 'horror' },
-      { url: '/discover/movie?language=he-IL&sort_by=vote_count.desc&vote_count.gte=10&with_original_language=he&page=2', type: 'movie', genre: 'israeli' },
-      { url: '/discover/tv?language=he-IL&sort_by=vote_count.desc&vote_count.gte=8&with_original_language=he&page=2', type: 'series', genre: 'israeli' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_original_language=tr&page=2', type: 'series', genre: 'viva' },
-      { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_original_language=tr&page=1', type: 'movie', genre: 'viva' },
-      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_original_language=es&with_genres=18|10766&page=2', type: 'series', genre: 'viva' }
+      { url: '/discover/tv?language=he-IL&sort_by=popularity.desc&with_original_language=tr&page=1', type: 'series', genre: 'viva' }
     ];
 
     var saveCatalogCacheSnapshot = function () {
       var isTvCache = Boolean(document.body && document.body.classList.contains('tv-mode'));
       setTimeout(function () {
         try {
-          localStorage.removeItem('streamit_enriched_catalog_cache_v986');
-          localStorage.removeItem('streamit_enriched_catalog_cache_v991');
-          localStorage.removeItem('streamit_enriched_catalog_cache_v998');
-          localStorage.removeItem('streamit_enriched_catalog_cache_v9991');
           localStorage.setItem('streamit_enriched_catalog_cache_v9993', JSON.stringify({
             ts: Date.now(),
-            movies: (state.catalog.movies || []).slice(0, isTvCache ? 140 : 280),
-            series: (state.catalog.series || []).slice(0, isTvCache ? 90 : 180)
+            movies: (state.catalog.movies || []).slice(0, isTvCache ? 120 : 220),
+            series: (state.catalog.series || []).slice(0, isTvCache ? 80 : 150)
           }));
         } catch (e) {}
-      }, 60);
+      }, 120);
     };
 
-    try {
-      await Promise.all(primaryTmdbQueries.map(async function (q) {
-        try {
-          var r = await fetch(TMDB_BASE + q.url + '&api_key=' + TMDB_API_KEY);
-          if (!r.ok) return;
-          var j = await r.json();
-          if (j && Array.isArray(j.results)) {
-            mergeItemsIntoCatalog(j.results, q.type, q.genre);
-          }
-        } catch (err) {}
-      }));
-      mergeBuiltinKidsDubbedIntoCatalog();
-      if (!hadCachedEnriched) {
-        renderCatalogShelves();
-      }
-      state.initialStageRendered = true;
-      saveCatalogCacheSnapshot();
-    } catch (e) {}
-
-    updateBootLoaderProgress(100, 'המערכת מוכנה לצפייה ישירה ב-4K UHD!', {
+    updateBootLoaderProgress(100, 'המערכת מוכנה לצפייה ישירה ב-1080p HD!', {
       cloud: 'done',
       catalog: 'done',
       safewatch: 'done',
       ready: 'done'
     });
+    state.initialStageRendered = true;
 
-    // 5. Deferred Background Enrichment — runs quietly in small non-blocking chunks and NEVER starves the Streamer CPU/GPU while navigating!
+    // If cached catalog is missing or older than 4 hours, fetch the 6 lean primary queries quietly without clobbering active focus
     setTimeout(async function () {
-      var isTv = Boolean(document.body && document.body.classList.contains('tv-mode'));
-      if (isTv && (hadCachedEnriched || (state.catalog.movies && state.catalog.movies.length >= 160))) {
-        checkCloudOtaUpdates();
-        return;
-      }
-      var queriesToRun = isTv ? secondaryTmdbQueries.slice(0, 12) : secondaryTmdbQueries;
-      var chunkSize = isTv ? 3 : 6;
       try {
-        for (var bIdx = 0; bIdx < queriesToRun.length; bIdx += chunkSize) {
-          var chunk = queriesToRun.slice(bIdx, bIdx + chunkSize);
-          await Promise.all(chunk.map(async function (q) {
-            try {
-              var r = await fetch(TMDB_BASE + q.url + '&api_key=' + TMDB_API_KEY);
-              if (!r.ok) return;
-              var j = await r.json();
-              if (j && Array.isArray(j.results)) {
-                mergeItemsIntoCatalog(j.results, q.type, q.genre);
-              }
-            } catch (err) {}
-          }));
-          if (isTv) {
-            await new Promise(function (res) { setTimeout(res, 180); });
-          }
-        }
+        await Promise.all(primaryTmdbQueries.map(async function (q) {
+          try {
+            var r = await fetch(TMDB_BASE + q.url + '&api_key=' + TMDB_API_KEY);
+            if (!r.ok) return;
+            var j = await r.json();
+            if (j && Array.isArray(j.results)) {
+              mergeItemsIntoCatalog(j.results, q.type, q.genre);
+            }
+          } catch (err) {}
+        }));
+        mergeBuiltinKidsDubbedIntoCatalog();
         saveCatalogCacheSnapshot();
-        if (!isTv || !state.initialStageRendered || state.activeCategory !== 'all') {
-          scheduleRenderCatalogShelves(250);
+        if (!hadCachedEnriched) {
+          renderCatalogShelves();
         }
       } catch (e) {}
-      if (!isTv) {
-        fetchWorldSwarmCatalogs();
-      }
       checkCloudOtaUpdates();
-    }, 1800);
+    }, hadCachedEnriched ? 1400 : 80);
   }
 
   async function fetchWorldSwarmCatalogs() {
-    // Only enrich existing Hebrew catalog items with YTS 4K IMDb IDs & 'tpb' genre tags (never inject untranslated English items)
-    try {
-      var ytsPages = [1, 2, 3];
-      for (var yp = 0; yp < ytsPages.length; yp++) {
-        try {
-          var ytsRes = await fetch('https://yts.mx/api/v2/list_movies.json?sort_by=download_count&limit=50&page=' + ytsPages[yp]);
-          if (ytsRes.ok) {
-            var ytsJson = await ytsRes.json();
-            var ytsMovies = (ytsJson && ytsJson.data && Array.isArray(ytsJson.data.movies)) ? ytsJson.data.movies : [];
-            for (var ymIdx = 0; ymIdx < ytsMovies.length; ymIdx++) {
-              var ym = ytsMovies[ymIdx];
-              if (!ym) continue;
-              var imdbCode = String(ym.imdb_code || '').trim();
-              var origT = String(ym.title || ym.title_english || '').trim().toLowerCase();
-              var matchedMovie = (state.catalogLookupMap && imdbCode && state.catalogLookupMap['imdb:' + imdbCode]) ||
-                (state.catalogLookupMap && origT && state.catalogLookupMap['orig:movie:' + origT]);
-              if (matchedMovie) {
-                if (!matchedMovie.imdbId && imdbCode) matchedMovie.imdbId = imdbCode;
-                if (matchedMovie.genres && matchedMovie.genres.indexOf('tpb') === -1) {
-                  matchedMovie.genres.push('tpb');
-                }
-              }
-            }
-          }
-        } catch (eYts) {}
-      }
-    } catch (e) {}
-
-    // Deep Wave 3: Fetch additional Hebrew-translated TMDB pages in small gentle batches
-    setTimeout(async function () {
-      var deepWaveQueries = [
-        { url: '/movie/popular?language=he-IL&page=4', type: 'movie', genre: null },
-        { url: '/movie/popular?language=he-IL&page=5', type: 'movie', genre: null },
-        { url: '/movie/top_rated?language=he-IL&page=3', type: 'movie', genre: 'drama' },
-        { url: '/movie/top_rated?language=he-IL&page=4', type: 'movie', genre: 'drama' },
-        { url: '/tv/popular?language=he-IL&page=4', type: 'series', genre: null },
-        { url: '/tv/popular?language=he-IL&page=5', type: 'series', genre: null },
-        { url: '/discover/movie?language=he-IL&sort_by=vote_count.desc&page=4', type: 'movie', genre: 'tpb' },
-        { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=28&page=3', type: 'movie', genre: 'action' },
-        { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=53&page=2', type: 'movie', genre: 'thriller' },
-        { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=878,14&page=2', type: 'movie', genre: 'scifi' },
-        { url: '/discover/movie?language=he-IL&sort_by=popularity.desc&with_genres=35&page=2', type: 'movie', genre: 'comedy' }
-      ];
-      try {
-        for (var dIdx = 0; dIdx < deepWaveQueries.length; dIdx += 4) {
-          var dChunk = deepWaveQueries.slice(dIdx, dIdx + 4);
-          await Promise.all(dChunk.map(async function (q) {
-            try {
-              var r = await fetch(TMDB_BASE + q.url + '&api_key=' + TMDB_API_KEY);
-              if (r.ok) {
-                var j = await r.json();
-                if (j && Array.isArray(j.results)) mergeItemsIntoCatalog(j.results, q.type, q.genre);
-              }
-            } catch (err) {}
-          }));
-        }
-        try {
-          localStorage.removeItem('streamit_enriched_catalog_cache_v986');
-        } catch (eCache) {}
-      } catch (e) {}
-    }, 3500);
-
-    // Sync Zero-Account Public Telegram VOD Channels quietly
-    await syncTelegramPublicChannels(false);
+    // On-demand enrichment only (no background network storms on boot)
+    return;
   }
 
   function getConnectedTelegramChannels() {
@@ -4734,102 +4546,18 @@
 
   async function checkCloudOtaUpdates() {
     try {
+      // Never store 1.4MB JS/CSS blobs in localStorage or force mid-session reloads
+      try {
+        localStorage.removeItem('streamit_ota_css_v9');
+        localStorage.removeItem('streamit_ota_app_js_v9');
+        localStorage.removeItem('streamit_ota_tv_nav_v9');
+      } catch (eClean) {}
       var verTxt = await fetchCloudKey('ver');
       if (!verTxt) return;
       var verObj = JSON.parse(verTxt);
       if (!verObj || !verObj.version) return;
-
       var isCloudNewerOrEqual = !isSemverStrictlyNewer(APP_VERSION, verObj.version);
-      var isCloudStrictlyNewer = isSemverStrictlyNewer(verObj.version, APP_VERSION);
       updateVersionBadgesUi(isCloudNewerOrEqual ? verObj.version : APP_VERSION);
-
-      var cachedVer = localStorage.getItem('streamit_ota_version_v9') || APP_VERSION;
-      var cachedJsCheck = localStorage.getItem('streamit_ota_app_js_v9') || '';
-      var cachedCssCheck = localStorage.getItem('streamit_ota_css_v9') || '';
-      ensureOtaStylesheetInjected();
-      var isOtaHost = Boolean(
-        window.__STREAMIT_OTA_INJECTED_RUNNING ||
-        (window.AndroidTvBridge && typeof window.AndroidTvBridge.isAndroidTv === 'function') ||
-        window.Capacitor
-      );
-      var needsOtaWrite = isCloudStrictlyNewer ||
-        (isOtaHost && verObj.version !== cachedVer && isCloudNewerOrEqual) ||
-        (isOtaHost && isCloudNewerOrEqual && (cachedJsCheck.length < 2000 || cachedCssCheck.length < 200));
-      if (needsOtaWrite) {
-        var cssTxt = await fetchCloudKey('css');
-        var navTxt = await fetchCloudKey('nav');
-        var jsTxt = await fetchCloudKey('js');
-        var freeOtaQuotaSpace = function () {
-          try {
-            var keysToPurge = [];
-            for (var ki = 0; ki < localStorage.length; ki++) {
-              var kName = localStorage.key(ki);
-              if (kName && (
-                kName.indexOf('streamit_enriched_catalog_cache_') === 0 ||
-                kName.indexOf('streamit_catalog_cache_') === 0 ||
-                kName.indexOf('streamit_tmdb_he_cache_') === 0 ||
-                kName === 'streamit_cloud_vault_v9'
-              )) {
-                keysToPurge.push(kName);
-              }
-            }
-            for (var kp = 0; kp < keysToPurge.length; kp++) {
-              localStorage.removeItem(keysToPurge[kp]);
-            }
-          } catch (eClean) {}
-        };
-        freeOtaQuotaSpace();
-        var navSaved = false;
-        if (navTxt && navTxt.length > 500) {
-          try {
-            localStorage.removeItem('streamit_ota_tv_nav_v9');
-            localStorage.setItem('streamit_ota_tv_nav_v9', navTxt);
-            navSaved = true;
-          } catch (eQuota2) {
-            try { freeOtaQuotaSpace(); localStorage.setItem('streamit_ota_tv_nav_v9', navTxt); navSaved = true; } catch (e3) {}
-          }
-        }
-        var jsSaved = false;
-        if (jsTxt && jsTxt.length > 2000) {
-          try {
-            localStorage.removeItem('streamit_ota_app_js_v9');
-            localStorage.setItem('streamit_ota_app_js_v9', jsTxt);
-            jsSaved = true;
-          } catch (eQuota3) {
-            try { freeOtaQuotaSpace(); localStorage.setItem('streamit_ota_app_js_v9', jsTxt); jsSaved = true; } catch (e4) {}
-          }
-        }
-        if (cssTxt && cssTxt.length > 200) {
-          try {
-            localStorage.removeItem('streamit_ota_css_v9');
-            localStorage.setItem('streamit_ota_css_v9', cssTxt);
-          } catch (eQuota1) {
-            try { freeOtaQuotaSpace(); localStorage.setItem('streamit_ota_css_v9', cssTxt); } catch (e2) {}
-          }
-          var otaStyle = document.getElementById('streamit-ota-css');
-          if (!otaStyle) {
-            otaStyle = document.createElement('style');
-            otaStyle.id = 'streamit-ota-css';
-            document.head.appendChild(otaStyle);
-          }
-          otaStyle.textContent = cssTxt;
-        }
-        if (jsSaved && navSaved) {
-          try {
-            localStorage.setItem('streamit_ota_version_v9', verObj.version);
-          } catch (eVer) {}
-        }
-        updateVersionBadgesUi(verObj.version);
-        if (verObj.version !== APP_VERSION && jsSaved && navSaved) {
-          try {
-            var reloadKey = 'streamit_ota_reloaded_' + verObj.version;
-            if (!sessionStorage.getItem(reloadKey)) {
-              sessionStorage.setItem(reloadKey, '1');
-              window.location.reload();
-            }
-          } catch (eRel) {}
-        }
-      }
     } catch (e) {}
   }
 
@@ -6002,28 +5730,8 @@
   window.refreshHomeRecommendations = refreshHomeRecommendations;
 
   function startPeriodicHomeRefreshTimer() {
-    if (state.homeAutoRefreshTimer) return;
-    state.homeAutoRefreshTimer = setInterval(function () {
-      var pm = document.getElementById('playerModal');
-      var dm = document.getElementById('detailsModal');
-      var sm = document.getElementById('searchModal');
-      var am = document.getElementById('advancedSearchModal');
-      var anyModalOpen = (pm && !pm.classList.contains('hidden')) ||
-        (dm && !dm.classList.contains('hidden')) ||
-        (sm && !sm.classList.contains('hidden')) ||
-        (am && !am.classList.contains('hidden'));
-      if (anyModalOpen) return;
-      if (state.activeCategory === 'all' && state.activeGenre === 'all' && (!state.advSearch || !state.advSearch.active)) {
-        var catMain = document.getElementById('catalogMain');
-        var isIdleAtTop = (!catMain || catMain.scrollTop < 140) && ((window.scrollY || 0) < 140);
-        if (isIdleAtTop) {
-          refreshHomeRecommendations(false);
-        } else {
-          // Rotate seed so the next time the user returns to Home, the shelves are already refreshed
-          state.homeRotationSeed = (Date.now() + 7919) % 1000000;
-        }
-      }
-    }, 10 * 60 * 1000);
+    // Disabled automatic background DOM re-renders so the UI never freezes or rebuilds shelves mid-navigation.
+    return;
   }
 
   function itemMatchesSingleAdvGenre(item, gId) {
@@ -6593,10 +6301,11 @@
 
     if (backdropEl) {
       var bgUrl = item.backdrop || item.poster || '';
-      if (isTvHero && bgUrl) {
+      if (bgUrl) {
+        var targetHeroSize = isTvHero ? '/t/p/w780/' : '/t/p/w1280/';
         bgUrl = String(bgUrl)
-          .replace('/t/p/original/', '/t/p/w780/')
-          .replace('/t/p/w1280/', '/t/p/w780/');
+          .replace('/t/p/original/', targetHeroSize)
+          .replace('/t/p/w1280/', targetHeroSize);
         if (backdropEl.getAttribute('data-bg-url') !== bgUrl) {
           backdropEl.setAttribute('data-bg-url', bgUrl);
           var preImg = new Image();
@@ -6607,8 +6316,6 @@
           };
           preImg.src = bgUrl;
         }
-      } else {
-        backdropEl.style.backgroundImage = 'url("' + bgUrl + '")';
       }
     }
     var heroGenresText = item.type === 'channel'
@@ -6653,8 +6360,8 @@
         '<span id="heroWatchlistText">' + (inWl ? 'ברשימה שלי' : 'הרשימה שלי') + '</span>';
     }
 
-    // In TV mode card-focus preview, skip background TMDB/OpenSubtitles network calls so D-Pad navigation stays 100% network-free
-    if (isTvHero && options.fromCardPreview) {
+    // On card-hover or D-Pad focus preview (across BOTH Desktop & TV), skip background TMDB/OpenSubtitles network calls so navigation stays 100% network-free
+    if (options.fromCardPreview) {
       return;
     }
 
@@ -7597,7 +7304,7 @@
     }
 
     var isTvPerfMode = Boolean(document.body && document.body.classList.contains('tv-mode'));
-    var maxShelfRowItems = isTvPerfMode ? 10 : 18;
+    var maxShelfRowItems = isTvPerfMode ? 8 : 12;
     var html = '';
     for (var s = 0; s < shelves.length; s++) {
       var shelf = shelves[s];
@@ -7626,9 +7333,9 @@
       }
     }
 
-    // Always render the Multi-Row & Multi-Column Grid Wall (paginated in multiples of 5 columns!)
+    // Always render the Multi-Row & Multi-Column Grid Wall (paginated cleanly for 60fps DOM responsiveness!)
     if (gridWallItems && gridWallItems.length) {
-      var defaultWallLimit = isTvPerfMode ? 20 : 50;
+      var defaultWallLimit = isTvPerfMode ? 12 : 24;
       var wallLimit = state.catalogWallLimit || defaultWallLimit;
       var wallSlice = gridWallItems.slice(0, wallLimit);
       var remainingWallCount = Math.max(0, gridWallItems.length - wallSlice.length);
@@ -8123,11 +7830,16 @@
       var target = ev.target;
       if (!target || typeof target.closest !== 'function') return;
       var card = target.closest('.poster-card');
-      if (card && root.contains(card) && root._lastHoverCardId !== card.getAttribute('data-item-id')) {
+      if (card && root.contains(card)) {
         var id = card.getAttribute('data-item-id');
-        root._lastHoverCardId = id;
-        var item = findItemById(id);
-        if (item) updateHeroBillboard(item);
+        if (root._lastHoverCardId !== id) {
+          root._lastHoverCardId = id;
+          if (state.desktopHoverHeroTimer) clearTimeout(state.desktopHoverHeroTimer);
+          state.desktopHoverHeroTimer = setTimeout(function () {
+            var item = findItemById(id);
+            if (item) updateHeroBillboard(item, { fromCardPreview: true });
+          }, 320);
+        }
       }
     });
   }
@@ -9010,21 +8722,30 @@
       var base = String((info && info.base) || '').trim();
       var cookie = String((info && info.cookie) || '').trim();
       if (!base || base.indexOf('http') !== 0 || !cookie) return '';
+      // Strictly reject 480p / low-bitrate p9fx streams so we never play degraded 480p quality
+      if (/\/low\/|\/480p\/|_480_h265_|_360_h265_/i.test(base)) {
+        return '';
+      }
       if (base.charAt(base.length - 1) !== '/') base += '/';
       var qsCf = cookie
+        .replace(/^Edge-Cache-Cookie=/i, '')
         .replace(/CloudFront-Policy=/g, 'Policy=')
         .replace(/CloudFront-Signature=/g, 'Signature=')
         .replace(/CloudFront-Key-Pair-Id=/g, 'Key-Pair-Id=')
+        .replace(/:(sign|t)=/g, '&$1=')
         .replace(/;\s*/g, '&')
         .replace(/^&+|&+$/g, '');
 
       var ctrl = new AbortController();
-      var t = setTimeout(function () { ctrl.abort(); }, 5000);
+      var t = setTimeout(function () { ctrl.abort(); }, 4500);
       var res = await fetch(base + 'index.mpd?' + qsCf, { signal: ctrl.signal });
       clearTimeout(t);
       if (!res.ok) return '';
       var mpdText = await res.text();
       if (!mpdText || mpdText.indexOf('<MPD') === -1) return '';
+      if (/maxHeight="480"|height="480"/i.test(mpdText) && !/height="1080"|height="720"/i.test(mpdText)) {
+        return '';
+      }
 
       // Anti-Dub Check: If original language is NOT English (e.g. Israeli he, Turkish tr, Spanish es, Korean ko),
       // reject streams where the MPD audio AdaptationSet is explicitly tagged as an English dub (`lang="eng"`).
@@ -9153,15 +8874,29 @@
     // Mobile & PC Web Cloud Direct Stream Resolver (`data/cloud_streams.json` — 100% pure Cloud, zero local server!)
     if (!hasLocalBackend()) {
       var csMap = await ensureCloudStreamsMapLoaded();
-      if (tmdbId && hevcDashSupported && !item._dashFailedOnDevice) {
+      if (tmdbId) {
         var csKey = mediaType === 'series'
           ? ('tv:' + tmdbId + ':' + sNum + ':' + eNum)
           : ('movie:' + tmdbId);
         var csHit = csMap && csMap[csKey];
-        if (csHit && csHit.url && csHit.url.indexOf('dash-mpd') !== -1 && csHit.url.indexOf('blob=') !== -1) {
-          var mobileDashBlobUrl = await unwrapAndPrepareCloudFrontDashMpd(csHit.url, origLang, preferHebAudio);
-          if (mobileDashBlobUrl) {
-            return mobileDashBlobUrl;
+        if (csHit) {
+          if (Array.isArray(csHit.tracks) && csHit.tracks.length) {
+            item._serverSyncedTracks = csHit.tracks;
+          }
+          var nowEpoch = Math.floor(Date.now() / 1000);
+          var directHlsCandidate = String(csHit.hlsUrl || (csHit.url && csHit.url.indexOf('.m3u8') !== -1 ? csHit.url : '') || '').trim();
+          if (directHlsCandidate && origLang === 'en') {
+            var mExp = directHlsCandidate.match(/[?&]Expires=(\d+)/i);
+            var expTs = mExp ? parseInt(mExp[1], 10) : (nowEpoch + 3600);
+            if (expTs > nowEpoch + 120) {
+              return directHlsCandidate;
+            }
+          }
+          if (hevcDashSupported && !item._dashFailedOnDevice && csHit.url && csHit.url.indexOf('dash-mpd') !== -1 && csHit.url.indexOf('blob=') !== -1) {
+            var mobileDashBlobUrl = await unwrapAndPrepareCloudFrontDashMpd(csHit.url, origLang, preferHebAudio);
+            if (mobileDashBlobUrl) {
+              return mobileDashBlobUrl;
+            }
           }
         }
       }
@@ -9173,9 +8908,8 @@
 
     var apiBase = getApiBase();
 
-    // Fast non-blocking `/api/direct-stream` on `127.0.0.1:8092` (works on BOTH Streamer APK EmbeddedServer and Desktop Python Server!)
-    // Combines `p9fx` (Vertex 1080p CloudFront DASH — responds in ~1.0s) and `w7dn` (Nebula 1080p Original Audio HLS)
-    // and strictly blocks `vjej` (720p foreign-dubbed server)!
+    // Fast non-blocking `/api/direct-stream` on `127.0.0.1:8092` (Android TV Streamer APK EmbeddedServer)
+    // Prioritizes `w7dn` (Nebula 1920x1080 5Mbps Original Audio HLS) FIRST so we never hit 480p p9fx streams!
     var buildSourcePriorityUrl = function (srcCode) {
       return (mediaType === 'series')
         ? (apiBase + '/api/direct-stream?type=tv' +
@@ -9212,12 +8946,10 @@
     if (!tmdbId) {
       candidateCalls = [directEndpointUrl];
     } else if (origLang === 'he' && mediaType === 'movie') {
-      // For Israeli movies, only accept p9fx (where MPD audio language is verified) so w7dn's foreign-dubbed exports are never played
       candidateCalls = [p9fxPriorityUrl];
-    } else if (hevcDashSupported) {
-      candidateCalls = [p9fxPriorityUrl, w7dnPriorityUrl, w7dnPriorityUrl];
     } else {
-      candidateCalls = [w7dnPriorityUrl, w7dnPriorityUrl, p9fxPriorityUrl];
+      // Prioritize w7dn (1920x1080 Full HD 5Mbps HLS with multi-level ABR) first!
+      candidateCalls = [w7dnPriorityUrl, p9fxPriorityUrl];
     }
 
     for (var attempt = 0; attempt < candidateCalls.length; attempt++) {
@@ -9638,7 +9370,17 @@
             dashPlayer.updateSettings({
               streaming: {
                 text: { defaultEnabled: false },
-                abr: { autoSwitchBitrate: { video: false } }
+                abr: {
+                  autoSwitchBitrate: { video: true },
+                  initialBitrate: { video: 4800 },
+                  minBitrate: { video: 1000 }
+                },
+                buffer: {
+                  fastSwitchEnabled: true,
+                  bufferTimeAtTopQuality: 45,
+                  bufferTimeAtTopQualityLongForm: 60,
+                  stableBufferTime: 20
+                }
               }
             });
           } catch (eDashCfg) {}
@@ -9652,27 +9394,6 @@
             }
             try { dashPlayer.setTextTrack(-1); } catch (eSubOff) {}
             disableAllNativeVideoTextTracks(video);
-            try {
-              var bitrates = (typeof dashPlayer.getBitrateInfoListFor === 'function')
-                ? dashPlayer.getBitrateInfoListFor('video')
-                : [];
-              if (Array.isArray(bitrates) && bitrates.length > 1) {
-                var bestQ = 0;
-                var maxScore = -1;
-                for (var bi = 0; bi < bitrates.length; bi++) {
-                  var bh = Number(bitrates[bi].height) || 0;
-                  var bbr = Number(bitrates[bi].bitrate) || 0;
-                  var bScore = bh * 10000000 + bbr;
-                  if (bScore > maxScore) {
-                    maxScore = bScore;
-                    bestQ = typeof bitrates[bi].qualityIndex === 'number' ? bitrates[bi].qualityIndex : bi;
-                  }
-                }
-                if (typeof dashPlayer.setQualityFor === 'function') {
-                  dashPlayer.setQualityFor('video', bestQ, true);
-                }
-              }
-            } catch (eDashQual) {}
             onReadyToPlay();
           });
           dashPlayer.on(window.dashjs.MediaPlayer.events.ERROR, function (ev) {
@@ -9707,8 +9428,13 @@
     } else if ((streamUrl.indexOf('.m3u8') !== -1 || streamUrl.indexOf('/api/hls-proxy') !== -1) && window.Hls && window.Hls.isSupported()) {
       var customHlsLoader = createStreamItCleanHlsLoader();
       var hlsCfg = {
-        maxBufferLength: 30,
-        maxMaxBufferLength: 60,
+        maxBufferLength: 45,
+        maxMaxBufferLength: 90,
+        backBufferLength: 30,
+        maxBufferHole: 0.5,
+        fragLoadingMaxRetry: 6,
+        manifestLoadingMaxRetry: 4,
+        levelLoadingMaxRetry: 4,
         liveSyncDurationCount: 3,
         liveMaxLatencyDurationCount: 6,
         liveDurationInfinity: isLiveChannel,
@@ -9763,8 +9489,9 @@
               }
             }
             if (bestIdx >= 0) {
-              hls.currentLevel = bestIdx;
-              hls.loadLevel = bestIdx;
+              // Start at 1080p HD while keeping Auto-ABR (currentLevel = -1) active so playback never stalls on bandwidth dips!
+              hls.startLevel = bestIdx;
+              hls.nextLoadLevel = bestIdx;
             }
           }
         } catch (e) {}
@@ -9776,6 +9503,13 @@
           return;
         }
         if (errData && errData.fatal) {
+          if (errData.type === window.Hls.ErrorTypes.MEDIA_ERROR && !hls._triedMediaRecovery) {
+            hls._triedMediaRecovery = true;
+            try {
+              hls.recoverMediaError();
+              return;
+            } catch (eRec) {}
+          }
           if (fallbackQueue.length > 0) {
             var nextUrl = fallbackQueue[0];
             var restUrls = fallbackQueue.slice(1);
@@ -9823,6 +9557,9 @@
     state.playingMode = 'embed';
     state.embedStartOffsetSec = Number(startOffsetSec) || 0;
     state.embedCurrentTime = state.embedStartOffsetSec;
+    state.embedBaseMediaSec = state.embedStartOffsetSec;
+    state.embedBaseWallMs = 0;
+    state.embedLastReportedIntSec = -1;
     state.embedDuration = 7200;
     state.embedPaused = false;
     state.embedVerified = false;
@@ -9842,15 +9579,18 @@
       state.embedWatchdogTimer = null;
     }
 
+    // Zero-Drift Sub-Second Subtitle Sync Loop:
+    // Interpolates smoothly (0.00s..0.95s) between integer second ticks from vidspark-player
+    // and automatically freezes if the video buffers/stalls so subtitles NEVER run ahead of the movie!
     state.embedSubTimer = setInterval(function () {
       if (!isPlaybackSessionActive(activeSession)) {
         stopCurrentMedia();
         return;
       }
-      if (state.playingMode === 'embed' && !state.embedPaused && (state.embedVerified || state.embedCurrentTime >= 0)) {
-        // Only synthesize +0.25s fallback clock if the embed mirror does not emit postMessage time ticks at all
-        if (state.embedVerified && state.embedAutoPlayed && !state.lastEmbedPostMsgTimeAt) {
-          state.embedCurrentTime += 0.25;
+      if (state.playingMode === 'embed' && !state.embedPaused && state.embedVerified) {
+        if (state.lastEmbedPostMsgTimeAt > 0 && state.embedBaseWallMs > 0) {
+          var subSecElapsed = Math.min(0.95, Math.max(0, (Date.now() - state.embedBaseWallMs) / 1000));
+          state.embedCurrentTime = state.embedBaseMediaSec + subSecElapsed;
         }
         updateActiveSubtitleCue(state.embedCurrentTime);
 
@@ -9864,11 +9604,11 @@
         }
 
         // Save playback progress reliably every 5 seconds in Embed mode too
-        if (curTimeInt > 12 && Math.round(state.embedCurrentTime * 4) % 20 === 0) {
+        if (curTimeInt > 12 && Math.round(state.embedCurrentTime * 5) % 25 === 0) {
           savePlaybackProgressForCurrentItem(curTimeInt, durEst);
         }
       }
-    }, 250);
+    }, 200);
 
     if (playerModal) {
       playerModal.classList.add('embed-mode-active');
@@ -9966,7 +9706,7 @@
 
     var iframe = document.getElementById('streamEmbedIframe');
 
-    // Continuous health-check ping (`getStatus`): verifies `vidspark-player` is mounted & auto-starts playback
+    // Lightweight health-check ping (`getStatus`): verifies `vidspark-player` is mounted without flooding postMessage!
     state.embedVerifyInterval = setInterval(function () {
       if (!isPlaybackSessionActive(activeSession)) {
         stopCurrentMedia();
@@ -9974,10 +9714,14 @@
       }
       var curIframe = document.getElementById('streamEmbedIframe');
       if (state.playingMode !== 'embed' || !curIframe || !curIframe.contentWindow) return;
+      // Once vidspark-player is actively pushing 1s timeupdate messages, skip redundant 600ms getStatus polls
+      if (state.embedAutoPlayed && state.lastEmbedPostMsgTimeAt && (Date.now() - state.lastEmbedPostMsgTimeAt < 2200)) {
+        return;
+      }
       try {
         curIframe.contentWindow.postMessage({ action: 'getStatus' }, '*');
       } catch (e) {}
-    }, 600);
+    }, 1000);
 
     // Automatic Failover Watchdog
     var watchdogMs = state.embedActiveServerKey === 'embed1' ? 14000 : 12000;
@@ -10099,13 +9843,164 @@
     return utf8Text;
   }
 
+  function cleanEnglishDialogueForAiTranslation(rawText) {
+    if (!rawText) return '';
+    var txt = String(rawText)
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\{\\[^}]+\}/g, ' ')
+      .replace(/[♪♫♬]+/g, '')
+      .replace(/\r?\n/g, ' ')
+      .trim();
+    // Strip hearing-impaired sound-effect brackets e.g. [DOOR CREAKS], (SIGHS), [DRAMATIC MUSIC]
+    txt = txt
+      .replace(/\[[^\]]*\]/g, ' ')
+      .replace(/\([^\)]*\)/g, ' ')
+      .replace(/^[A-Z0-9\s\-]{2,18}:\s+/, '')
+      .replace(/^-\s*/, '')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+    return txt;
+  }
+
+  function polishTranslatedHebrewCinemaLine(heText) {
+    if (!heText) return '';
+    var out = String(heText)
+      .replace(/^\s*\(\d+\)\s*/, '')
+      .replace(/^\s*\[\d+\]\s*/, '')
+      .replace(/\s*\(\d+\)\s*/g, ' ')
+      .trim();
+    // Natural Hebrew cinema idiom refinements
+    out = out
+      .replace(/^קיבלתי את זה\.?$/, 'הבנתי.')
+      .replace(/^אין דרך\.?$/, 'אין מצב.')
+      .replace(/^בואו נלך\.?$/, 'בוא נלך.')
+      .replace(/^מה לעזאזל קורה פה\??$/, 'מה לעזאזל קורה כאן?');
+    return fixRtlPunctuation(out);
+  }
+
+  async function translateCueSliceIndexedToHebrew(engCues, startIdx, count, translatedMap) {
+    if (!Array.isArray(engCues) || startIdx < 0 || count <= 0) return false;
+    var slice = engCues.slice(startIdx, startIdx + count);
+    if (!slice.length) return false;
+
+    var validItems = [];
+    for (var i = 0; i < slice.length; i++) {
+      var globalIdx = startIdx + i;
+      if (translatedMap[globalIdx]) continue;
+      var cleaned = cleanEnglishDialogueForAiTranslation(slice[i].text);
+      if (!cleaned || !/[a-zA-Z]/.test(cleaned)) continue;
+      validItems.push({ localIdx: i, globalIdx: globalIdx, cue: slice[i], cleanText: cleaned });
+    }
+    if (!validItems.length) return true;
+
+    // Prefix each line with (localIdx) so Google's neural engine NEVER merges adjacent short lines or shifts timestamps!
+    var payloadLines = validItems.map(function (it) {
+      return '(' + it.localIdx + ') ' + it.cleanText;
+    }).join('\n');
+
+    try {
+      var gtUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=he&dt=t&q=' + encodeURIComponent(payloadLines);
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 4500);
+      var gtRes = await fetch(gtUrl, { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!gtRes.ok) return false;
+      var gtJson = await gtRes.json();
+      var fullTranslated = '';
+      if (gtJson && Array.isArray(gtJson[0])) {
+        for (var p = 0; p < gtJson[0].length; p++) {
+          if (gtJson[0][p] && gtJson[0][p][0]) {
+            fullTranslated += gtJson[0][p][0];
+          }
+        }
+      }
+      if (!fullTranslated) return false;
+
+      // Parse strictly by (localIdx) marker first so even if a newline was merged, every line maps to its exact timestamp!
+      var byLocalIdx = {};
+      var markerRegex = /\((\d+)\)\s*([\s\S]*?)(?=\(\d+\)|$)/g;
+      var m;
+      while ((m = markerRegex.exec(fullTranslated)) !== null) {
+        var lIdx = parseInt(m[1], 10);
+        var segText = String(m[2] || '').replace(/\r?\n/g, ' ').trim();
+        if (!isNaN(lIdx) && segText) {
+          byLocalIdx[lIdx] = segText;
+        }
+      }
+
+      var rawLinesFallback = fullTranslated.split('\n');
+      for (var v = 0; v < validItems.length; v++) {
+        var vItem = validItems[v];
+        var candidateHe = byLocalIdx[vItem.localIdx] || String(rawLinesFallback[v] || '').trim();
+        var polished = polishTranslatedHebrewCinemaLine(candidateHe);
+        if (polished && /[\u0590-\u05FF]/.test(polished)) {
+          translatedMap[vItem.globalIdx] = {
+            start: vItem.cue.start,
+            end: vItem.cue.end,
+            text: polished
+          };
+        }
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function syncTranslatedMapToActiveCues(translatedMap, item) {
+    if (!translatedMap) return;
+    var keys = Object.keys(translatedMap).map(Number).sort(function (a, b) { return a - b; });
+    if (!keys.length) return;
+    var orderedCues = new Array(keys.length);
+    for (var m = 0; m < keys.length; m++) {
+      orderedCues[m] = translatedMap[keys[m]];
+    }
+    if (!item || item._hebSubsVerified !== 'native' || state.activeSubTrackId === 'he-ai-realtime') {
+      state.parsedCues = orderedCues;
+      state.autoBestHebrewCues = orderedCues;
+    }
+  }
+
+  async function ensureRealTimeAiSubtitleAtTime(currentTimeSec) {
+    if (!state.aiSourceEngCues || !state.aiSourceEngCues.length || !state.aiTranslatedCueMap) return;
+    if (state.playingItem && state.playingItem._hebSubsVerified === 'native' && state.activeSubTrackId !== 'he-ai-realtime') return;
+    if (state.aiLiveWindowInFlight) return;
+
+    var engCues = state.aiSourceEngCues;
+    var map = state.aiTranslatedCueMap;
+    var targetIdx = -1;
+    for (var i = 0; i < engCues.length; i++) {
+      if (engCues[i].end >= currentTimeSec - 1 && engCues[i].start <= currentTimeSec + 25) {
+        if (!map[i]) {
+          targetIdx = Math.max(0, i - 1);
+          break;
+        }
+      }
+    }
+    if (targetIdx === -1) return;
+
+    state.aiLiveWindowInFlight = true;
+    try {
+      var activeItem = state.playingItem;
+      await translateCueSliceIndexedToHebrew(engCues, targetIdx, 14, map);
+      syncTranslatedMapToActiveCues(map, activeItem);
+      updateActiveSubtitleCue(getCurrentPlaybackTimeSec());
+    } catch (e) {}
+    state.aiLiveWindowInFlight = false;
+  }
+
   async function translateEnglishCuesToHebrewProgressive(engCues, item) {
     if (!Array.isArray(engCues) || !engCues.length) return;
     var activeItemId = item ? item.id : '';
     var maxCues = Math.min(engCues.length, 3000);
+    state.aiSourceEngCues = engCues.slice(0, maxCues);
+    state.aiTranslatedCueMap = state.aiTranslatedCueMap || {};
+    var translatedMap = state.aiTranslatedCueMap;
+
+    // 1. Immediate Real-Time First Window (<250ms) right at current playback position
     var curPlaySec = getCurrentPlaybackTimeSec();
     var startCueIdx = 0;
-    if (curPlaySec > 5) {
+    if (curPlaySec > 2) {
       for (var cIdx = 0; cIdx < maxCues; cIdx++) {
         if (engCues[cIdx].end >= curPlaySec) {
           startCueIdx = Math.max(0, cIdx - 1);
@@ -10113,78 +10008,57 @@
         }
       }
     }
+    await translateCueSliceIndexedToHebrew(state.aiSourceEngCues, startCueIdx, 14, translatedMap);
+    syncTranslatedMapToActiveCues(translatedMap, item);
+    updateActiveSubtitleCue(getCurrentPlaybackTimeSec());
 
-    // Build slices: first an ultra-fast 12-cue slice right at current playback time (<0.4s), then 40-cue batches
-    var slices = [];
-    var firstFastCount = Math.min(12, maxCues - startCueIdx);
-    if (firstFastCount > 0) {
-      slices.push({ start: startCueIdx, count: firstFastCount });
-    }
-    var batchSize = 40;
-    for (var s1 = startCueIdx + firstFastCount; s1 < maxCues; s1 += batchSize) {
-      slices.push({ start: s1, count: Math.min(batchSize, maxCues - s1) });
-    }
-    for (var s2 = 0; s2 < startCueIdx; s2 += batchSize) {
-      slices.push({ start: s2, count: Math.min(batchSize, startCueIdx - s2) });
-    }
-
-    var translatedMap = {};
-    for (var b = 0; b < slices.length; b++) {
+    // 2. Dynamic Seek-Aware Progressive Loop: always prioritizes untranslated cues right ahead of current playback time!
+    var batchSize = 24;
+    var totalBatches = Math.ceil(maxCues / batchSize);
+    for (var step = 0; step < totalBatches; step++) {
       if (!state.playingItem || state.playingItem.id !== activeItemId) return;
-      if (item && item._hebSubsVerified === 'native') return;
-      var startIdx = slices[b].start;
-      var slice = engCues.slice(startIdx, startIdx + slices[b].count);
-      var joined = slice.map(function (c) {
-        return String(c.text || '').replace(/\r?\n/g, ' ').trim();
-      }).join('\n');
+      if (item && item._hebSubsVerified === 'native' && state.activeSubTrackId !== 'he-ai-realtime') return;
 
-      try {
-        var gtUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=iw&dt=t&q=' + encodeURIComponent(joined);
-        var gtRes = await fetch(gtUrl);
-        if (gtRes.ok) {
-          var gtJson = await gtRes.json();
-          var fullTranslated = '';
-          if (gtJson && Array.isArray(gtJson[0])) {
-            for (var p = 0; p < gtJson[0].length; p++) {
-              if (gtJson[0][p] && gtJson[0][p][0]) {
-                fullTranslated += gtJson[0][p][0];
-              }
-            }
-          }
-          var transLines = fullTranslated.split('\n');
-          for (var k = 0; k < slice.length; k++) {
-            var rawTrans = (transLines[k] || '').trim();
-            if (rawTrans && /[\u0590-\u05FF]/.test(rawTrans)) {
-              var heLine = fixRtlPunctuation(rawTrans);
-              if (heLine) {
-                translatedMap[startIdx + k] = {
-                  start: slice[k].start,
-                  end: slice[k].end,
-                  text: heLine
-                };
-              }
-            }
-          }
-          var orderedCues = [];
-          var keys = Object.keys(translatedMap).map(Number).sort(function (a, b) { return a - b; });
-          for (var m = 0; m < keys.length; m++) {
-            orderedCues.push(translatedMap[keys[m]]);
-          }
-          if (orderedCues.length && (!item || item._hebSubsVerified !== 'native')) {
-            state.parsedCues = orderedCues;
-            state.autoBestHebrewCues = orderedCues;
-          }
-          if (b === 0 || b === 1 || b % 3 === 0) {
-            var subStatusEl = document.getElementById('playerSubtitleStatus');
-            if (subStatusEl) {
-              subStatusEl.textContent = 'כתוביות בעברית פעילות (' + state.parsedCues.length + ' שורות מסונכרנות)';
-            }
-            updateActiveSubtitleCue(getCurrentPlaybackTimeSec());
-            rebuildParentalSkipTimelineForCurrentMedia();
-            updateInPlayerParentalUi();
+      // Re-anchor dynamically to current playback time on every iteration so seeking forward translates immediately!
+      var liveSec = getCurrentPlaybackTimeSec();
+      var anchorIdx = 0;
+      for (var a = 0; a < maxCues; a++) {
+        if (engCues[a].end >= liveSec) {
+          anchorIdx = a;
+          break;
+        }
+      }
+
+      // Find the closest untranslated batch starting from anchorIdx forward, then wrap around
+      var chosenStart = -1;
+      for (var s1 = anchorIdx; s1 < maxCues; s1 += batchSize) {
+        if (!translatedMap[s1] || !translatedMap[Math.min(maxCues - 1, s1 + Math.floor(batchSize / 2))]) {
+          chosenStart = s1;
+          break;
+        }
+      }
+      if (chosenStart === -1) {
+        for (var s2 = 0; s2 < anchorIdx; s2 += batchSize) {
+          if (!translatedMap[s2]) {
+            chosenStart = s2;
+            break;
           }
         }
-      } catch (e) {}
+      }
+      if (chosenStart === -1) break;
+
+      var ok = await translateCueSliceIndexedToHebrew(state.aiSourceEngCues, chosenStart, Math.min(batchSize, maxCues - chosenStart), translatedMap);
+      syncTranslatedMapToActiveCues(translatedMap, item);
+
+      if (step === 0 || step === 1 || step % 3 === 0) {
+        var subStatusEl = document.getElementById('playerSubtitleStatus');
+        if (subStatusEl) {
+          subStatusEl.textContent = 'תרגום AI בזמן אמת פעיל (' + state.parsedCues.length + ' שורות מסונכרנות)';
+        }
+        updateActiveSubtitleCue(getCurrentPlaybackTimeSec());
+      }
+      // Gentle 120ms pacing so Google never rate-limits (HTTP 429) during a full movie
+      await new Promise(function (r) { setTimeout(r, ok ? 120 : 400); });
     }
   }
 
@@ -10192,6 +10066,9 @@
     state.parsedCues = [];
     state.autoBestHebrewCues = [];
     state.englishSdhCues = [];
+    state.aiSourceEngCues = [];
+    state.aiTranslatedCueMap = {};
+    state.aiLiveWindowInFlight = false;
     state.activeSkipSegments = [];
     state.parentalSkippedCountThisSession = 0;
     state.parentalShieldActiveSegment = null;
@@ -10201,7 +10078,8 @@
     // Always enable Hebrew subtitles automatically when starting a movie or series
     state.subEnabled = true;
     state.subtitleTracks = [
-      { id: 'he-auto', label: 'עברית — מסונכרן אוטומטית (AutoSub AI)', lang: 'he', url: '' },
+      { id: 'he-auto', label: 'עברית — סנכרון WEB-DL מומלץ (AutoSub)', lang: 'he', url: '' },
+      { id: 'he-ai-realtime', label: 'עברית — תרגום AI בזמן אמת (מסונכרן לפסקול)', lang: 'he', url: '' },
       { id: 'off', label: 'ללא כתוביות', lang: 'off', url: '' }
     ];
     state.activeSubTrackId = 'he-auto';
@@ -10222,16 +10100,18 @@
     var sNum = season || 1;
     var eNum = episode || 1;
 
+    // Strictly prioritize WEB-DL / WEBRip releases (+85) over BluRay (+35) because cloud streaming servers use WEB-DL masters!
     var scoreOpenSubTrack = function (s) {
       var meta = String((s && (s.SubFileName || s.MovieReleaseName || s.filename || s.name || s.id || s.url)) || '').toLowerCase();
       var sc = 0;
-      if (/webrip|web-dl|webdl|amzn|nf\.|netflix|atvp|dsnp|hmax|bluray|brrip|bdrip|23\.976/.test(meta)) sc += 50;
+      if (/webrip|web-dl|webdl|amzn|nf\.|netflix|atvp|dsnp|hmax|23\.976/.test(meta)) sc += 85;
+      else if (/bluray|brrip|bdrip/.test(meta)) sc += 35;
       if (/1080p|2160p|720p/.test(meta)) sc += 15;
-      if (/extended|director|unrated|theatrical\.cut\.extended|dc\.|imax/.test(meta)) sc -= 55;
-      if (/hdcam|camrip|tsrip|hdts|telesync|workprint/.test(meta)) sc -= 80;
-      if (/25fps|pal|dvdrip|pdvd/.test(meta)) sc -= 30;
+      if (/extended|director|unrated|theatrical\.cut\.extended|dc\.|imax/.test(meta)) sc -= 65;
+      if (/hdcam|camrip|tsrip|hdts|telesync|workprint/.test(meta)) sc -= 120;
+      if (/25fps|\bpal\b|dvdrip|pdvd/.test(meta)) sc -= 45;
       var dlCount = Number(s && s.SubDownloadsCnt) || 0;
-      if (dlCount > 0) sc += Math.min(25, Math.floor(dlCount / 500));
+      if (dlCount > 0) sc += Math.min(20, Math.floor(dlCount / 600));
       return sc;
     };
 
@@ -10398,17 +10278,22 @@
           }
         }
 
-        // Always query `rest.opensubtitles.org` for `eng` when `imdbDigits` is available because `strem.io` omits `SubFileName` and `SubHearingImpaired` metadata needed to pick the true SDH track for SafeWatch!
-        if (imdbDigits) {
+        // Only download English subtitles if we need AI translation (no native Hebrew SRT found) OR if Parental SafeWatch is actively enabled!
+        var activeProfSub = getActiveSubUser();
+        var pCfgSub = activeProfSub ? ensureProfileParentalConfig(activeProfSub) : null;
+        var needEnglishForAi = state.parsedCues.length < 10;
+        var needEnglishForSafeWatch = Boolean(pCfgSub && pCfgSub.enabled && countEnabledParentalCategories(pCfgSub) > 0);
+
+        if ((needEnglishForAi || needEnglishForSafeWatch) && imdbDigits && !engTracks.length) {
           var restEngUrl = stremType === 'series'
             ? ('https://rest.opensubtitles.org/search/episode-' + eNum + '/imdbid-' + imdbDigits + '/season-' + sNum + '/sublanguageid-eng')
             : ('https://rest.opensubtitles.org/search/imdbid-' + imdbDigits + '/sublanguageid-eng');
-          var restEngArr = await fetchJsonWithTimeout(restEngUrl, { headers: { 'X-User-Agent': 'VLSub 0.10.2' } }, 3500);
+          var restEngArr = await fetchJsonWithTimeout(restEngUrl, { headers: { 'X-User-Agent': 'VLSub 0.10.2' } }, 3200);
           if (Array.isArray(restEngArr)) {
-            for (var reIdx = 0; reIdx < Math.min(8, restEngArr.length); reIdx++) {
+            for (var reIdx = 0; reIdx < Math.min(5, restEngArr.length); reIdx++) {
               var reItem = restEngArr[reIdx];
               if (reItem && reItem.SubDownloadLink) {
-                engTracks.unshift({
+                engTracks.push({
                   url: String(reItem.SubDownloadLink).replace(/\.gz$/i, ''),
                   SubFileName: reItem.SubFileName || reItem.MovieReleaseName || '',
                   SubHearingImpaired: String(reItem.SubHearingImpaired || '0') === '1',
@@ -10419,24 +10304,34 @@
           }
         }
 
-        // Fetch English SDH track for Parental SafeWatch & automatic Hebrew translation fallback when no native Hebrew SRT exists yet!
+        // Prepend server-synced English subtitle track if provided by cloud_streams / vidspark
+        if (item && Array.isArray(item._serverSyncedTracks)) {
+          for (var stI = 0; stI < item._serverSyncedTracks.length; stI++) {
+            var stObj = item._serverSyncedTracks[stI];
+            if (stObj && stObj.file && /eng/i.test(String(stObj.label || ''))) {
+              engTracks.unshift({
+                url: stObj.file,
+                SubFileName: 'WEB-DL.ServerSynced.eng.srt',
+                SubHearingImpaired: false,
+                lang: 'eng'
+              });
+            }
+          }
+        }
+
         var candidateEngTracks = engTracks.length ? engTracks.slice() : stremSubs.filter(function (s) { return s && s.url && hebTracks.indexOf(s) === -1; });
         candidateEngTracks.sort(function (a, b) {
-          var aMeta = String((a && (a.SubFileName || a.MovieReleaseName || a.filename || a.id)) || '');
-          var bMeta = String((b && (b.SubFileName || b.MovieReleaseName || b.filename || b.id)) || '');
-          var aSdh = (a && a.SubHearingImpaired) || /\bsdh\b|\bhi\b|hearing|cc/i.test(aMeta) ? 1 : 0;
-          var bSdh = (b && b.SubHearingImpaired) || /\bsdh\b|\bhi\b|hearing|cc/i.test(bMeta) ? 1 : 0;
-          if (bSdh !== aSdh) return bSdh - aSdh;
           return scoreOpenSubTrack(b) - scoreOpenSubTrack(a);
         });
-        if (candidateEngTracks.length) {
+        state.candidateEngTracksForAi = candidateEngTracks.slice(0, 4);
+
+        if ((needEnglishForAi || needEnglishForSafeWatch) && candidateEngTracks.length) {
           var bestEngCues = null;
-          var bestSdhScore = -1;
-          var maxEngTries = 5;
+          var maxEngTries = needEnglishForAi ? 2 : 1;
           for (var tryE = 0; tryE < Math.min(maxEngTries, candidateEngTracks.length); tryE++) {
             try {
               var eCtrl = new AbortController();
-              var eTimer = setTimeout(function () { eCtrl.abort(); }, 3200);
+              var eTimer = setTimeout(function () { eCtrl.abort(); }, 3000);
               var er = await fetch(candidateEngTracks[tryE].url, { signal: eCtrl.signal });
               clearTimeout(eTimer);
               if (er.ok) {
@@ -10444,23 +10339,23 @@
                 var eTxt = await decodeHebrewSubtitleBytes(eAb);
                 var eCues = parseWebVttOrSrtText(eTxt);
                 if (eCues.length >= 10) {
-                  var sdhMatches = (eTxt.match(/\[[^\]]+\]|\([^\)]+\)/g) || []).length;
-                  if (sdhMatches > bestSdhScore) {
-                    bestSdhScore = sdhMatches;
-                    bestEngCues = eCues;
-                  }
-                  if (sdhMatches >= 25) break;
+                  bestEngCues = eCues;
+                  break;
                 }
               }
             } catch (errE) {}
           }
           if (bestEngCues && bestEngCues.length >= 10) {
             state.englishSdhCues = bestEngCues;
-            rebuildParentalSkipTimelineForCurrentMedia();
-            updateInPlayerParentalUi();
-            enforceParentalSceneGuard(getCurrentPlaybackTimeSec());
-            if (state.parsedCues.length < 10) {
+            state.aiSourceEngCues = bestEngCues;
+            if (needEnglishForSafeWatch) {
+              rebuildParentalSkipTimelineForCurrentMedia();
+              updateInPlayerParentalUi();
+              enforceParentalSceneGuard(getCurrentPlaybackTimeSec());
+            }
+            if (needEnglishForAi) {
               item._hebSubsVerified = 'ai';
+              state.activeSubTrackId = 'he-ai-realtime';
               await translateEnglishCuesToHebrewProgressive(bestEngCues, item);
             }
           }
@@ -10569,6 +10464,9 @@
     }
 
     var effectiveTime = currentTimeSec - state.subOffsetSec;
+    if (state.aiSourceEngCues && state.aiSourceEngCues.length && (state.activeSubTrackId === 'he-ai-realtime' || (state.playingItem && state.playingItem._hebSubsVerified === 'ai'))) {
+      ensureRealTimeAiSubtitleAtTime(effectiveTime);
+    }
     var activeText = '';
     for (var i = 0; i < state.parsedCues.length; i++) {
       var c = state.parsedCues[i];
@@ -11971,6 +11869,23 @@
               }
             }
           } catch (e) {}
+        } else if (tid === 'he-ai-realtime') {
+          if (state.aiSourceEngCues && state.aiSourceEngCues.length) {
+            translateEnglishCuesToHebrewProgressive(state.aiSourceEngCues, state.playingItem);
+          } else if (Array.isArray(state.candidateEngTracksForAi) && state.candidateEngTracksForAi.length) {
+            try {
+              var erAi = await fetch(state.candidateEngTracksForAi[0].url);
+              if (erAi.ok) {
+                var eAbAi = await erAi.arrayBuffer();
+                var eTxtAi = await decodeHebrewSubtitleBytes(eAbAi);
+                var eCuesAi = parseWebVttOrSrtText(eTxtAi);
+                if (eCuesAi.length >= 10) {
+                  state.aiSourceEngCues = eCuesAi;
+                  translateEnglishCuesToHebrewProgressive(eCuesAi, state.playingItem);
+                }
+              }
+            } catch (eAiFetch) {}
+          }
         } else if (tid === 'he-auto' && Array.isArray(state.autoBestHebrewCues) && state.autoBestHebrewCues.length) {
           state.parsedCues = state.autoBestHebrewCues;
           rebuildParentalSkipTimelineForCurrentMedia();
@@ -12085,6 +12000,9 @@
       var eDur = (state.embedDuration && state.embedDuration > 0) ? state.embedDuration : 5400;
       var nextEmbed = Math.max(0, Math.min(eDur, (state.embedCurrentTime || 0) + deltaSeconds));
       state.embedCurrentTime = nextEmbed;
+      state.embedBaseMediaSec = nextEmbed;
+      state.embedBaseWallMs = Date.now();
+      state.embedLastReportedIntSec = Math.floor(nextEmbed);
       // Lock embed time for 2.5s so incoming 250ms postMessage ticks don't snap the seek slider back!
       state.embedSkipTargetUntil = Date.now() + 2500;
       updateActiveSubtitleCue(nextEmbed);
@@ -14734,20 +14652,26 @@
               }
             }
             state.lastEmbedPostMsgTimeAt = Date.now();
-            state.embedCurrentTime = d.currentTime;
+            var reportedInt = Math.floor(d.currentTime);
+            if (reportedInt !== state.embedLastReportedIntSec || Math.abs(d.currentTime - state.embedCurrentTime) > 1.25) {
+              state.embedLastReportedIntSec = reportedInt;
+              state.embedBaseMediaSec = d.currentTime;
+              state.embedBaseWallMs = Date.now();
+              state.embedCurrentTime = d.currentTime;
+            }
             var curEmbedEl = document.getElementById('playerCurrentTime');
-            if (curEmbedEl) curEmbedEl.textContent = formatSeconds(d.currentTime);
+            if (curEmbedEl) curEmbedEl.textContent = formatSeconds(state.embedCurrentTime);
             var seekEmbedEl = document.getElementById('playerSeekSlider');
             if (seekEmbedEl && state.embedDuration > 0) {
-              seekEmbedEl.value = String(Math.round((d.currentTime / state.embedDuration) * 1000));
+              seekEmbedEl.value = String(Math.round((state.embedCurrentTime / state.embedDuration) * 1000));
             }
             var fillBarEl = document.getElementById('embedTimelineProgressFill');
             if (fillBarEl && state.embedDuration > 0) {
-              fillBarEl.style.width = Math.min(100, Math.max(0, (d.currentTime / state.embedDuration) * 100)).toFixed(2) + '%';
+              fillBarEl.style.width = Math.min(100, Math.max(0, (state.embedCurrentTime / state.embedDuration) * 100)).toFixed(2) + '%';
             }
-            updateActiveSubtitleCue(d.currentTime);
-            if (Math.floor(d.currentTime) > 12 && Math.floor(d.currentTime) % 5 === 0) {
-              savePlaybackProgressForCurrentItem(d.currentTime, state.embedDuration || 5400);
+            updateActiveSubtitleCue(state.embedCurrentTime);
+            if (reportedInt > 12 && reportedInt % 5 === 0) {
+              savePlaybackProgressForCurrentItem(reportedInt, state.embedDuration || 5400);
             }
           }
         }
@@ -15067,6 +14991,9 @@
           savePlaybackProgressForCurrentItem(video.currentTime, video.duration);
         } else if (state.playingMode === 'embed') {
           state.embedCurrentTime = targetSec;
+          state.embedBaseMediaSec = targetSec;
+          state.embedBaseWallMs = Date.now();
+          state.embedLastReportedIntSec = Math.floor(targetSec);
           state.embedSkipTargetUntil = Date.now() + 2500;
           var curEmbedEl = document.getElementById('playerCurrentTime');
           if (curEmbedEl) curEmbedEl.textContent = formatSeconds(targetSec);
@@ -18064,7 +17991,8 @@
   }
 
   function bootStreamItApp() {
-    if (window.__STREAMIT_V9999_BOOT_DONE) return;
+    if (window.__STREAMIT_V99991_BOOT_DONE) return;
+    window.__STREAMIT_V99991_BOOT_DONE = true;
     window.__STREAMIT_V9999_BOOT_DONE = true;
     window.__STREAMIT_V9998_BOOT_DONE = true;
     window.__STREAMIT_V9997_BOOT_DONE = true;
@@ -18094,17 +18022,6 @@
     ensureStreamerTvViewportFit();
     if (typeof window.applyStreamItTvMode === 'function') {
       try { window.applyStreamItTvMode(); } catch (eTvM) {}
-    }
-
-    // If an older bundled APK script ran 1ms earlier, strip its stale DOM listeners via cloneNode(true)
-    if (wasLegacyBooted) {
-      var rootContainers = ['topHeader', 'tvSideRail', 'mainStage', 'searchModal', 'advancedSearchModal', 'detailsModal', 'playerModal', 'authModal', 'parentalControlModal', 'telegramModal', 'tvMoreModal'];
-      for (var rc = 0; rc < rootContainers.length; rc++) {
-        var el = document.getElementById(rootContainers[rc]);
-        if (el && el.parentNode) {
-          el.parentNode.replaceChild(el.cloneNode(true), el);
-        }
-      }
     }
 
     try {

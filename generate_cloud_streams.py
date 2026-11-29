@@ -112,6 +112,23 @@ def fetch_tmdb_ids():
     return priority_movies + [m for m in sorted(movies) if m not in priority_movies], priority_series + [s for s in sorted(series) if s not in priority_series]
 
 
+def is_high_quality_dash_blob(s_url):
+    try:
+        if "dash-mpd" not in s_url or "blob=" not in s_url:
+            return False
+        m = s_url.split("blob=")[1].split("&")[0]
+        import base64, urllib.parse
+        b64 = urllib.parse.unquote(m).replace("-", "+").replace("_", "/")
+        b64 += "=" * ((4 - len(b64) % 4) % 4)
+        info = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
+        base = str(info.get("base") or "").lower()
+        if "/low/" in base or "/480p/" in base or "_480_h265_" in base or "_360_h265_" in base:
+            return False
+        return base.startswith("http")
+    except Exception:
+        return False
+
+
 def resolve_one(task):
     kind, tmdb_id, season, episode = task
     if kind == "movie":
@@ -147,14 +164,33 @@ def resolve_one(task):
                 return None
             s0 = sources[0] or {}
             s_url = str(s0.get("url") or "").strip()
-            if "dash-mpd" in s_url and "blob=" in s_url:
+            raw_tracks = s0.get("tracks") or []
+            synced_tracks = []
+            for tr in raw_tracks:
+                lbl = str(tr.get("label") or "").strip()
+                f_url = str(tr.get("file") or "").strip()
+                if f_url.startswith("http") and any(k in lbl.lower() for k in ("heb", "eng", "iw", "עבר")):
+                    synced_tracks.append({"label": lbl, "file": f_url})
+
+            if is_high_quality_dash_blob(s_url):
+                entry = {
+                    "url": s_url,
+                    "title": str(data.get("title") or ""),
+                    "year": str(data.get("year") or ""),
+                    "source": "p9fx",
+                }
+                if synced_tracks:
+                    entry["tracks"] = synced_tracks
+                return (key, entry)
+            elif synced_tracks:
                 return (
                     key,
                     {
-                        "url": s_url,
+                        "url": "",
                         "title": str(data.get("title") or ""),
                         "year": str(data.get("year") or ""),
-                        "source": "p9fx",
+                        "source": "embed1",
+                        "tracks": synced_tracks,
                     },
                 )
         except Exception:
@@ -165,11 +201,18 @@ def resolve_one(task):
 def main():
     out_path = os.path.join(ROOT_DIR, "data", "cloud_streams.json")
     streams = {}
+    now_ts = int(time.time())
     if os.path.isfile(out_path):
         try:
             with open(out_path, "r", encoding="utf-8") as f:
                 old = json.load(f)
-                streams = dict(old.get("streams") or {})
+                old_ts = int(old.get("updatedAt") or 0)
+                # Only reuse cached streams if they are less than 3 days old and not 480p
+                if (now_ts - old_ts) < (3 * 86400):
+                    for k_old, v_old in (old.get("streams") or {}).items():
+                        u_old = str((v_old or {}).get("url") or "")
+                        if not u_old or is_high_quality_dash_blob(u_old):
+                            streams[k_old] = v_old
         except Exception:
             pass
 
@@ -190,7 +233,7 @@ def main():
             tasks.append(("tv", s, 1, 1))
 
     print(f"Resolving {len(tasks)} cloud streams for mobile/web (existing={len(streams)})...")
-    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
         for res in ex.map(resolve_one, tasks):
             if res:
                 k, val = res
@@ -198,7 +241,7 @@ def main():
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     payload = {
         "updatedAt": int(time.time()),
-        "version": "9.9.94",
+        "version": "9.9.991",
         "count": len(streams),
         "streams": streams,
     }

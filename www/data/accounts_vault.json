@@ -132,7 +132,7 @@
     "updatedAt": "2026-11-10 12:02",
     "updatedTs": 1794304920000,
     "accountState": {
-      "updatedTs": 1795041540594,
+      "updatedTs": 1795865078705,
       "subUsersUpdatedAt": 1794779202437,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -281,89 +281,87 @@
             "1236045",
             "1339713",
             "tt10577736",
-            "series-1413"
+            "series-1413",
+            "movie-1307118",
+            "movie-1400837",
+            "movie-1263337",
+            "movie-1127384",
+            "movie-662707",
+            "movie-1101412"
           ],
           "progress": {
-            "tt32261958": {
-              "id": "tt32261958",
-              "imdbId": "tt32261958",
-              "tmdbId": "1283515",
-              "title": "תעתוע",
-              "currentTime": 256,
-              "duration": 7256,
-              "percent": 4,
+            "movie-1127384": {
+              "id": "movie-1127384",
+              "imdbId": "tt29516222",
+              "tmdbId": "1127384",
+              "title": "מים עמוקים",
+              "currentTime": 98,
+              "duration": 6386,
+              "percent": 3,
               "season": 1,
               "episode": 1,
-              "updatedAt": 1794939900641,
+              "updatedAt": 1795741047189,
               "snapshot": {
-                "id": "tt32261958",
-                "imdbId": "tt32261958",
-                "tmdbId": "1283515",
+                "id": "movie-1127384",
+                "imdbId": "tt29516222",
+                "tmdbId": "1127384",
                 "type": "movie",
-                "title": "תעתוע",
-                "originalTitle": "Verity",
+                "title": "מים עמוקים",
+                "originalTitle": "Deep Water",
                 "year": "2026",
-                "rating": "7.4",
-                "runtimeHe": "שעה ו-58 דק'",
+                "rating": "7.3",
+                "runtimeHe": "שעתיים",
                 "ageRating": "16+",
-                "overview": "סופרת מתקשה עוברת להתגורר באחוזת קרופורד המבודדת כדי לכתוב בשמה של וריטי. לאחר שלואן מגלה מה שנראה כרשימות אוטוביוגרפיות מצמררות של וריטי, היא מתמודדת עם וידויים מטרידים ומעוותים הנוגעים לבעלה של וריטי, ג'רמי ומתקשה להבחין בין דמיון למציאות, בין מניפולציה למשיכה, ובין הזדמנות לאובססיה.",
-                "poster": "https://image.tmdb.org/t/p/w500/fhkXXgxth4IxoplvQvQZ0BSo3F4.jpg",
-                "backdrop": "https://image.tmdb.org/t/p/original/cKetrF2dAnQ0AMV5i4BMOs41I5P.jpg",
-                "cardBackdrop": "https://image.tmdb.org/t/p/w500/cKetrF2dAnQ0AMV5i4BMOs41I5P.jpg",
+                "overview": "מותחן אימה עם ארון אקהרט ובן קינגסלי. טיסה בינלאומית מלוס אנג'לס לשנגחאי מבצעת נחיתת חירום בלב האוקיינוס השקט עקב תקלה קשה. הניצולים נותרים מנותקים בים ועליהם להילחם על חייהם מול סכנות קטלניות במים כדי לשרוד.",
+                "poster": "https://image.tmdb.org/t/p/w500/ZWHxL2ETItcZzeVsVfs6gv3SZ7.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/szKv713FcUXx6hcfdY369vtkmzr.jpg",
                 "genres": [
-                  "mystery",
+                  "horror",
                   "thriller",
-                  "drama"
+                  "action"
                 ],
                 "genresHe": [
-                  "מסתורין",
-                  "מותחן",
-                  "דרמה"
+                  "אימה",
+                  "מותחנים",
+                  "אקשן והרפתקאות"
                 ],
                 "seasonsCount": 0
               }
             },
-            "series-96677": {
-              "id": "series-96677",
-              "imdbId": "tt2531336",
-              "tmdbId": "96677",
-              "title": "לופן",
-              "currentTime": 346,
-              "duration": 2834,
-              "percent": 12,
+            "movie-1101412": {
+              "id": "movie-1101412",
+              "imdbId": "tt31192372",
+              "tmdbId": "1101412",
+              "title": "תלויה באוויר 2",
+              "currentTime": 227,
+              "duration": 5842,
+              "percent": 4,
               "season": 1,
               "episode": 1,
-              "updatedAt": 1795041540593,
+              "updatedAt": 1795865060341,
               "snapshot": {
-                "id": "series-96677",
-                "imdbId": "tt2531336",
-                "tmdbId": "96677",
-                "type": "series",
-                "title": "לופן",
-                "originalTitle": "Lupin",
-                "year": "2021",
-                "rating": "7.7",
-                "runtimeHe": "45 דק׳ לפרק",
-                "ageRating": "16+",
-                "overview": "הגנב הג'נטלמני אסאן דיופ שואב השראה מהרפתקאותיו של ארסן לופן, ויוצא להתנקם במשפחה העשירה שאחראית למות אביו.",
-                "poster": "https://image.tmdb.org/t/p/w500/yeDvmW387pW0Z0r4PZW6rkKHwXx.jpg",
-                "backdrop": "https://image.tmdb.org/t/p/w1280/jgAZYiuRV37pCxmhx8NTdhE36RL.jpg",
-                "cardBackdrop": "https://image.tmdb.org/t/p/w500/jgAZYiuRV37pCxmhx8NTdhE36RL.jpg",
+                "id": "movie-1101412",
+                "imdbId": "tt31192372",
+                "tmdbId": "1101412",
+                "type": "movie",
+                "title": "תלויה באוויר 2",
+                "originalTitle": "Fall 2: Deadpoint",
+                "year": "2026",
+                "rating": "7.2",
+                "runtimeHe": "שעתיים",
+                "ageRating": "14+",
+                "overview": "אחר מות אחותה שיילו, ג'אקס האנטר מתיידדת עם חברתה הנועזת של שיילו – לוס, והשתיים מחליטות לבצע את \"הליכת הקרש\" המסוכנת של הר קוואן בתאילנד. כשמפולת סלעים לוכדת אותן על קרש צר בגובה 900 מטר מעל הקרקע, ג'אקס מוכרחה להתמודד עם פחדיה כדי לשרוד.",
+                "poster": "https://image.tmdb.org/t/p/w500/gp0Be4F9lnaxX8NwTLwsELdIqoF.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
                 "genres": [
-                  "crime",
-                  "drama",
-                  "mystery",
-                  "thriller",
-                  "netflix"
+                  "thriller"
                 ],
                 "genresHe": [
-                  "מתח ופשע",
-                  "דרמה",
-                  "מסתורין ובלשי",
-                  "מותחנים",
-                  "נטפליקס (Netflix)"
+                  "מותחנים"
                 ],
-                "seasonsCount": 3
+                "seasonsCount": 0
               }
             }
           },
@@ -507,9 +505,305 @@
                 "דרמה"
               ],
               "seasonsCount": 0
+            },
+            "movie-1307118": {
+              "id": "movie-1307118",
+              "imdbId": "tt32654916",
+              "tmdbId": "1307118",
+              "type": "movie",
+              "title": "נפש תאומה",
+              "originalTitle": "Soulm8te",
+              "year": "2026",
+              "rating": "7.4",
+              "runtimeHe": "שעתיים",
+              "ageRating": "16+",
+              "overview": "דיוויד, מהנדס בודד שבוחן אב-טיפוס חדש של רובוטית, מנסה לתכנת את הרובוטית להיות יותר אנושית בתור בת זוגו, הוא מגלה שהיא מעניקה לו הרבה יותר מכפי שציפה, כאשר היא מפתחת אובססיה מסוכנת כלפיו ויוצאת למסע אלים נגד כל מי שנתפס כאיום על מערכת היחסים ביניהם.",
+              "poster": "https://image.tmdb.org/t/p/w500/aRfFP8stzodl0bo8ywoNZXdaVwo.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/7t6f6VxA2ZXbbZSVctgt7bZG2DI.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/7t6f6VxA2ZXbbZSVctgt7bZG2DI.jpg",
+              "genres": [
+                "horror",
+                "scifi",
+                "thriller"
+              ],
+              "genresHe": [
+                "אימה",
+                "מדע בדיוני ופנטזיה",
+                "מותחנים"
+              ],
+              "seasonsCount": 0
+            },
+            "tt32654916": {
+              "id": "movie-1307118",
+              "imdbId": "tt32654916",
+              "tmdbId": "1307118",
+              "type": "movie",
+              "title": "נפש תאומה",
+              "originalTitle": "Soulm8te",
+              "year": "2026",
+              "rating": "7.4",
+              "runtimeHe": "שעתיים",
+              "ageRating": "16+",
+              "overview": "דיוויד, מהנדס בודד שבוחן אב-טיפוס חדש של רובוטית, מנסה לתכנת את הרובוטית להיות יותר אנושית בתור בת זוגו, הוא מגלה שהיא מעניקה לו הרבה יותר מכפי שציפה, כאשר היא מפתחת אובססיה מסוכנת כלפיו ויוצאת למסע אלים נגד כל מי שנתפס כאיום על מערכת היחסים ביניהם.",
+              "poster": "https://image.tmdb.org/t/p/w500/aRfFP8stzodl0bo8ywoNZXdaVwo.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/7t6f6VxA2ZXbbZSVctgt7bZG2DI.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/7t6f6VxA2ZXbbZSVctgt7bZG2DI.jpg",
+              "genres": [
+                "horror",
+                "scifi",
+                "thriller"
+              ],
+              "genresHe": [
+                "אימה",
+                "מדע בדיוני ופנטזיה",
+                "מותחנים"
+              ],
+              "seasonsCount": 0
+            },
+            "movie-1400837": {
+              "id": "movie-1400837",
+              "imdbId": "tt36586020",
+              "tmdbId": "1400837",
+              "type": "movie",
+              "title": "אין כמו אמא",
+              "originalTitle": "Other Mommy",
+              "year": "2026",
+              "rating": "6.4",
+              "runtimeHe": "שעתיים",
+              "ageRating": "16+",
+              "overview": "מסע מבעית אל עולמה המפחיד של בלה, ילדה צעירה שמפתחת מערכת יחסים עם ישות זדונית בביתה שנראית באופן מחריד בדיוק כמו אימא שלה.",
+              "poster": "https://image.tmdb.org/t/p/w500/bwsVinUODVVYJnTR6MNQqWu07iA.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/smZ8BT4Vzw4iCEppTLCnN8jNYtn.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/smZ8BT4Vzw4iCEppTLCnN8jNYtn.jpg",
+              "genres": [
+                "horror"
+              ],
+              "genresHe": [
+                "אימה"
+              ],
+              "seasonsCount": 0
+            },
+            "tt36586020": {
+              "id": "movie-1400837",
+              "imdbId": "tt36586020",
+              "tmdbId": "1400837",
+              "type": "movie",
+              "title": "אין כמו אמא",
+              "originalTitle": "Other Mommy",
+              "year": "2026",
+              "rating": "6.4",
+              "runtimeHe": "שעתיים",
+              "ageRating": "16+",
+              "overview": "מסע מבעית אל עולמה המפחיד של בלה, ילדה צעירה שמפתחת מערכת יחסים עם ישות זדונית בביתה שנראית באופן מחריד בדיוק כמו אימא שלה.",
+              "poster": "https://image.tmdb.org/t/p/w500/bwsVinUODVVYJnTR6MNQqWu07iA.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/smZ8BT4Vzw4iCEppTLCnN8jNYtn.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/smZ8BT4Vzw4iCEppTLCnN8jNYtn.jpg",
+              "genres": [
+                "horror"
+              ],
+              "genresHe": [
+                "אימה"
+              ],
+              "seasonsCount": 0
+            },
+            "movie-1263337": {
+              "id": "movie-1263337",
+              "imdbId": "tt7526136",
+              "tmdbId": "1263337",
+              "type": "movie",
+              "title": "בלב הפרא",
+              "originalTitle": "Heart of the Beast",
+              "year": "2026",
+              "rating": "7.8",
+              "runtimeHe": "שעתיים",
+              "ageRating": "14+",
+              "overview": "לאחר התרסקות מטוס קשה, קצין הכוחות המיוחדים ג'יימס בלמונט (בראד פיט) וכלבו, אודין, מוצאים את עצמם תקועים עמוק בשממה של אלסקה. יחד, הם נאלצים לצאת למאבק הישרדות אכזרי כנגד איתני הטבע.",
+              "poster": "https://image.tmdb.org/t/p/w500/fiaZHaaeC8TThp6Xw4hQxp6LHXO.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/yE766yhgg98tKwTKd8CyNvAtmn6.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/yE766yhgg98tKwTKd8CyNvAtmn6.jpg",
+              "genres": [
+                "action",
+                "thriller"
+              ],
+              "genresHe": [
+                "אקשן והרפתקאות",
+                "מותחנים"
+              ],
+              "seasonsCount": 0
+            },
+            "tt7526136": {
+              "id": "movie-1263337",
+              "imdbId": "tt7526136",
+              "tmdbId": "1263337",
+              "type": "movie",
+              "title": "בלב הפרא",
+              "originalTitle": "Heart of the Beast",
+              "year": "2026",
+              "rating": "7.8",
+              "runtimeHe": "שעתיים",
+              "ageRating": "14+",
+              "overview": "לאחר התרסקות מטוס קשה, קצין הכוחות המיוחדים ג'יימס בלמונט (בראד פיט) וכלבו, אודין, מוצאים את עצמם תקועים עמוק בשממה של אלסקה. יחד, הם נאלצים לצאת למאבק הישרדות אכזרי כנגד איתני הטבע.",
+              "poster": "https://image.tmdb.org/t/p/w500/fiaZHaaeC8TThp6Xw4hQxp6LHXO.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/yE766yhgg98tKwTKd8CyNvAtmn6.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/yE766yhgg98tKwTKd8CyNvAtmn6.jpg",
+              "genres": [
+                "action",
+                "thriller"
+              ],
+              "genresHe": [
+                "אקשן והרפתקאות",
+                "מותחנים"
+              ],
+              "seasonsCount": 0
+            },
+            "tt29516222": {
+              "id": "movie-1127384",
+              "imdbId": "tt29516222",
+              "tmdbId": "1127384",
+              "type": "movie",
+              "title": "מים עמוקים",
+              "originalTitle": "Deep Water",
+              "year": "2026",
+              "rating": "7.3",
+              "runtimeHe": "שעתיים",
+              "ageRating": "16+",
+              "overview": "מותחן אימה עם ארון אקהרט ובן קינגסלי. טיסה בינלאומית מלוס אנג'לס לשנגחאי מבצעת נחיתת חירום בלב האוקיינוס השקט עקב תקלה קשה. הניצולים נותרים מנותקים בים ועליהם להילחם על חייהם מול סכנות קטלניות במים כדי לשרוד.",
+              "poster": "https://image.tmdb.org/t/p/w500/ZWHxL2ETItcZzeVsVfs6gv3SZ7.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+              "genres": [
+                "horror",
+                "thriller",
+                "action"
+              ],
+              "genresHe": [
+                "אימה",
+                "מותחנים",
+                "אקשן והרפתקאות"
+              ],
+              "seasonsCount": 0
+            },
+            "movie-1127384": {
+              "id": "movie-1127384",
+              "imdbId": "tt29516222",
+              "tmdbId": "1127384",
+              "type": "movie",
+              "title": "מים עמוקים",
+              "originalTitle": "Deep Water",
+              "year": "2026",
+              "rating": "7.3",
+              "runtimeHe": "שעתיים",
+              "ageRating": "16+",
+              "overview": "מותחן אימה עם ארון אקהרט ובן קינגסלי. טיסה בינלאומית מלוס אנג'לס לשנגחאי מבצעת נחיתת חירום בלב האוקיינוס השקט עקב תקלה קשה. הניצולים נותרים מנותקים בים ועליהם להילחם על חייהם מול סכנות קטלניות במים כדי לשרוד.",
+              "poster": "https://image.tmdb.org/t/p/w500/ZWHxL2ETItcZzeVsVfs6gv3SZ7.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+              "genres": [
+                "horror",
+                "thriller",
+                "action"
+              ],
+              "genresHe": [
+                "אימה",
+                "מותחנים",
+                "אקשן והרפתקאות"
+              ],
+              "seasonsCount": 0
+            },
+            "movie-662707": {
+              "id": "movie-662707",
+              "imdbId": "tt1742179",
+              "tmdbId": "662707",
+              "type": "movie",
+              "title": "סטארברייט",
+              "originalTitle": "Starbright",
+              "year": "2026",
+              "rating": "5.7",
+              "runtimeHe": "שעתיים",
+              "ageRating": "14+",
+              "overview": "אשלינג, יתומה צעירה, גרה עם סבא וסבתא, מטפלת בחווה, אך אינה מסופקת מחייה אלו. בליל ליקוי חמה, כוכב נופל לאדמה ונוחת בשדה החווה. אשלינג יוצאת ומוצאת כוכב קטן וזוהר במכתש.‏ ‏המלאך רפאל מתגלה במקום. הכוכב מוכנס לתליון ונענד על צווארה של אשלינג. ‏שלושה פושעים ראו את נפילת הכוכב, את הניצוץ שהפך צינור עופרת לזהב ורודפים אחר אשלינג ורפאל שנאלצים לברוח.‏",
+              "poster": "https://image.tmdb.org/t/p/w500/m1Zl07DNYeSyNcz9hf8hDsS2oB5.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/tZiRd4IpoNiaoLXr2o2YfhTMjE2.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/tZiRd4IpoNiaoLXr2o2YfhTMjE2.jpg",
+              "genres": [
+                "action"
+              ],
+              "genresHe": [
+                "אקשן והרפתקאות"
+              ],
+              "seasonsCount": 0
+            },
+            "tt1742179": {
+              "id": "movie-662707",
+              "imdbId": "tt1742179",
+              "tmdbId": "662707",
+              "type": "movie",
+              "title": "סטארברייט",
+              "originalTitle": "Starbright",
+              "year": "2026",
+              "rating": "5.7",
+              "runtimeHe": "שעתיים",
+              "ageRating": "14+",
+              "overview": "אשלינג, יתומה צעירה, גרה עם סבא וסבתא, מטפלת בחווה, אך אינה מסופקת מחייה אלו. בליל ליקוי חמה, כוכב נופל לאדמה ונוחת בשדה החווה. אשלינג יוצאת ומוצאת כוכב קטן וזוהר במכתש.‏ ‏המלאך רפאל מתגלה במקום. הכוכב מוכנס לתליון ונענד על צווארה של אשלינג. ‏שלושה פושעים ראו את נפילת הכוכב, את הניצוץ שהפך צינור עופרת לזהב ורודפים אחר אשלינג ורפאל שנאלצים לברוח.‏",
+              "poster": "https://image.tmdb.org/t/p/w500/m1Zl07DNYeSyNcz9hf8hDsS2oB5.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/tZiRd4IpoNiaoLXr2o2YfhTMjE2.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/tZiRd4IpoNiaoLXr2o2YfhTMjE2.jpg",
+              "genres": [
+                "action"
+              ],
+              "genresHe": [
+                "אקשן והרפתקאות"
+              ],
+              "seasonsCount": 0
+            },
+            "movie-1101412": {
+              "id": "movie-1101412",
+              "imdbId": "tt31192372",
+              "tmdbId": "1101412",
+              "type": "movie",
+              "title": "תלויה באוויר 2",
+              "originalTitle": "Fall 2: Deadpoint",
+              "year": "2026",
+              "rating": "7.2",
+              "runtimeHe": "שעתיים",
+              "ageRating": "14+",
+              "overview": "אחר מות אחותה שיילו, ג'אקס האנטר מתיידדת עם חברתה הנועזת של שיילו – לוס, והשתיים מחליטות לבצע את \"הליכת הקרש\" המסוכנת של הר קוואן בתאילנד. כשמפולת סלעים לוכדת אותן על קרש צר בגובה 900 מטר מעל הקרקע, ג'אקס מוכרחה להתמודד עם פחדיה כדי לשרוד.",
+              "poster": "https://image.tmdb.org/t/p/w500/gp0Be4F9lnaxX8NwTLwsELdIqoF.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+              "genres": [
+                "thriller"
+              ],
+              "genresHe": [
+                "מותחנים"
+              ],
+              "seasonsCount": 0
+            },
+            "tt31192372": {
+              "id": "movie-1101412",
+              "imdbId": "tt31192372",
+              "tmdbId": "1101412",
+              "type": "movie",
+              "title": "תלויה באוויר 2",
+              "originalTitle": "Fall 2: Deadpoint",
+              "year": "2026",
+              "rating": "7.2",
+              "runtimeHe": "שעתיים",
+              "ageRating": "14+",
+              "overview": "אחר מות אחותה שיילו, ג'אקס האנטר מתיידדת עם חברתה הנועזת של שיילו – לוס, והשתיים מחליטות לבצע את \"הליכת הקרש\" המסוכנת של הר קוואן בתאילנד. כשמפולת סלעים לוכדת אותן על קרש צר בגובה 900 מטר מעל הקרקע, ג'אקס מוכרחה להתמודד עם פחדיה כדי לשרוד.",
+              "poster": "https://image.tmdb.org/t/p/w500/gp0Be4F9lnaxX8NwTLwsELdIqoF.jpg",
+              "backdrop": "https://image.tmdb.org/t/p/w1280/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+              "cardBackdrop": "https://image.tmdb.org/t/p/w500/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+              "genres": [
+                "thriller"
+              ],
+              "genresHe": [
+                "מותחנים"
+              ],
+              "seasonsCount": 0
             }
           },
-          "watchlistUpdatedAt": 1794685001388,
+          "watchlistUpdatedAt": 1795865078705,
           "deletedProgressIds": {
             "27": 1794432189831,
             "278": 1794686259883,
@@ -525,6 +819,7 @@
             "24611": 1794776669508,
             "69557": 1794698934882,
             "95396": 1794698940923,
+            "96677": 1795134759260,
             "103913": 1794698937513,
             "157336": 1794770988551,
             "216015": 1794778959698,
@@ -533,12 +828,14 @@
             "301528": 1794698933987,
             "337167": 1794778850838,
             "533535": 1794686262083,
+            "662707": 1795741291231,
             "693134": 1794686261114,
             "872585": 1794770987478,
             "933260": 1794772609370,
             "1011985": 1794770989183,
+            "1127384": 1795740906389,
             "1236045": 1794698939147,
-            "1283515": 1794731391181,
+            "1283515": 1795134763233,
             "1290417": 1794770985537,
             "1339713": 1794432202875,
             "1381078": 1794432225027,
@@ -640,9 +937,18 @@
             "series-1399": 1794779036711,
             "tt0944947": 1794779036711,
             "movie-1399": 1794779036711,
-            "movie-1283515": 1794731391181,
-            "tt32261958": 1794731391181,
-            "series-1283515": 1794731391181
+            "movie-1283515": 1795134763233,
+            "tt32261958": 1795134763233,
+            "series-1283515": 1795134763233,
+            "series-96677": 1795134759260,
+            "tt2531336": 1795134759260,
+            "movie-96677": 1795134759260,
+            "movie-1127384": 1795740906389,
+            "tt29516222": 1795740906389,
+            "series-1127384": 1795740906389,
+            "movie-662707": 1795741291231,
+            "tt1742179": 1795741291231,
+            "series-662707": 1795741291231
           },
           "progressClearedAt": 1794432225027
         },
@@ -1015,12 +1321,12 @@
       },
       "subPrefs": {
         "schemaVer": 2,
-        "updatedAt": 1795041536595,
+        "updatedAt": 1795741011690,
         "size": "large",
         "fontPx": 37,
         "color": "white",
         "bg": "none",
-        "bottomPct": 10.5
+        "bottomPct": 7.5
       }
     }
   },

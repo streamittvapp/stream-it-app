@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/plyr@3.7.8/dist/plyr.css" />
-  <link rel="stylesheet" href="styles.css?v=9.9.99" />
+  <link rel="stylesheet" href="styles.css?v=9.9.991" />
   <script>
     (function () {
       try {
@@ -38,32 +38,12 @@
             keys.forEach(function (k) { caches.delete(k); });
           });
         }
-        var isVerNewer = function (a, b) {
-          var pa = String(a || '').replace(/^v/i, '').split('.');
-          var pb = String(b || '').replace(/^v/i, '').split('.');
-          var len = Math.max(pa.length, pb.length);
-          for (var i = 0; i < len; i++) {
-            var na = parseInt(pa[i] || '0', 10) || 0;
-            var nb = parseInt(pb[i] || '0', 10) || 0;
-            if (na > nb) return true;
-            if (na < nb) return false;
-          }
-          return false;
-        };
-        window.__streamItIsVerNewer = isVerNewer;
-        var otaVer = localStorage.getItem('streamit_ota_version_v9') || '';
-        if (!otaVer || !isVerNewer(otaVer, '9.9.98')) {
+        // Purge legacy 1.4MB OTA script/style blobs from localStorage so main thread never freezes on synchronous storage I/O
+        try {
           localStorage.removeItem('streamit_ota_css_v9');
           localStorage.removeItem('streamit_ota_app_js_v9');
           localStorage.removeItem('streamit_ota_tv_nav_v9');
-        }
-        var otaCss = localStorage.getItem('streamit_ota_css_v9') || '';
-        if (otaVer && isVerNewer(otaVer, '9.9.98') && otaCss.length > 500) {
-          var st = document.createElement('style');
-          st.id = 'streamit-ota-live-style-v9';
-          st.textContent = otaCss;
-          document.head.appendChild(st);
-        }
+        } catch (eCleanOta) {}
         var ua = (navigator.userAgent || '').toLowerCase();
         var params = new URLSearchParams(window.location.search);
         var isTvParam = params.get('tv') === '1';
@@ -2006,39 +1986,7 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <!-- Core Application & Smart TV Navigation Scripts -->
-  <script src="tv-navigation.js?v=9.9.99"></script>
-  <script src="app.js?v=9.9.99"></script>
-  <script>
-    (function () {
-      try {
-        var otaVer = localStorage.getItem('streamit_ota_version_v9') || '';
-        var isNewer = window.__streamItIsVerNewer
-          ? window.__streamItIsVerNewer(otaVer, '9.9.99')
-          : Boolean(otaVer && otaVer > '9.9.99');
-        if (isNewer) {
-          window.__STREAMIT_OTA_INJECTED_RUNNING = true;
-          var otaCssBottom = localStorage.getItem('streamit_ota_css_v9') || '';
-          if (otaCssBottom.length > 200 && !document.getElementById('streamit-ota-css')) {
-            var stB = document.createElement('style');
-            stB.id = 'streamit-ota-css';
-            stB.textContent = otaCssBottom;
-            document.head.appendChild(stB);
-          }
-          var navCode = localStorage.getItem('streamit_ota_tv_nav_v9') || '';
-          if (navCode.length > 500) {
-            var s1 = document.createElement('script');
-            s1.textContent = navCode;
-            document.body.appendChild(s1);
-          }
-          var appCode = localStorage.getItem('streamit_ota_app_js_v9') || '';
-          if (appCode.length > 2000) {
-            var s2 = document.createElement('script');
-            s2.textContent = appCode;
-            document.body.appendChild(s2);
-          }
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <script src="tv-navigation.js?v=9.9.991"></script>
+  <script src="app.js?v=9.9.991"></script>
 </body>
 </html>
