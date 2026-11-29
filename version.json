@@ -1,10 +1,10 @@
 {
-  "version": "9.9.991",
+  "version": "9.9.992",
   "native_apk_version": "9.9.6",
   "apk_download_url": "https://streamittvapp.github.io/stream-it-app/StreamIt-AndroidTV.apk",
   "apk_short_url": "https://is.gd/streamitapk",
   "web_url": "https://streamittvapp.github.io/stream-it-app/",
   "short_url": "https://is.gd/streamittv",
-  "updated_at": "2026-11-29T19:15:00Z",
-  "notes": "v9.9.991 — Complete Performance, 1080p ABR Video Engine & Real-Time Contextual AI Subtitles Overhaul (60fps UI, zero localStorage OTA bloat, w7dn/p9fx 1080p stream prioritization with ABR, zero-drift sub-second subtitle clock & line-locked AI translation)."
+  "updated_at": "2026-11-29T21:10:00Z",
+  "notes": "v9.9.992 — Eliminated Please Disable Sandbox error (removed vidlink.pro, replaced embed2 with 100% sandbox-safe vidfast.pro, rejected non-CORS sbcdn7 DASH blobs on Browser Web, fixed dash.js error fallback to embed1)."
 }

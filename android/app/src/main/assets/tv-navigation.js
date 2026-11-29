@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var NAV_VERSION = '9.9.991';
+  var NAV_VERSION = '9.9.992';
   var tvViewportListenerBound = false;
 
   function isOtaVersionStrictlyNewer(verA, verB) {

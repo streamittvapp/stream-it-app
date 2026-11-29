@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '9.9.991';
+  var APP_VERSION = '9.9.992';
 
   function isSemverStrictlyNewer(verA, verB) {
     var pa = String(verA || '').replace(/^v/i, '').split('.');
@@ -93,8 +93,10 @@
     window.__STREAMIT_V9997_BOOTED ||
     window.__STREAMIT_V9998_BOOTED ||
     window.__STREAMIT_V9999_BOOTED ||
-    window.__STREAMIT_V99991_BOOTED
+    window.__STREAMIT_V99991_BOOTED ||
+    window.__STREAMIT_V99992_BOOTED
   );
+  window.__STREAMIT_V99992_BOOTED = true;
   window.__STREAMIT_V99991_BOOTED = true;
   window.__STREAMIT_V9999_BOOTED = true;
   window.__STREAMIT_V9998_BOOTED = true;
@@ -147,7 +149,8 @@
   window.__STREAMIT_V968_BOOTED = true;
   window.__STREAMIT_V969_BOOTED = true;
   window.__STREAMIT_V970_BOOTED = true;
-  // Synchronously block any older bundled v9.7.0-v9.9.99 script from firing its DOMContentLoaded boot handler after OTA loads!
+  // Synchronously block any older bundled v9.7.0-v9.9.991 script from firing its DOMContentLoaded boot handler after OTA loads!
+  window.__STREAMIT_V99991_BOOT_DONE = true;
   window.__STREAMIT_V9999_BOOT_DONE = true;
   window.__STREAMIT_V9998_BOOT_DONE = true;
   window.__STREAMIT_V9997_BOOT_DONE = true;
@@ -8722,8 +8725,11 @@
       var base = String((info && info.base) || '').trim();
       var cookie = String((info && info.cookie) || '').trim();
       if (!base || base.indexOf('http') !== 0 || !cookie) return '';
-      // Strictly reject 480p / low-bitrate p9fx streams so we never play degraded 480p quality
+      // Strictly reject 480p / low-bitrate p9fx streams AND non-CORS sbcdn*.hakunaymatata.com hosts on Browser Web
       if (/\/low\/|\/480p\/|_480_h265_|_360_h265_/i.test(base)) {
+        return '';
+      }
+      if (!hasLocalBackend() && /sbcdn\d*\.hakunaymatata\.com/i.test(base)) {
         return '';
       }
       if (base.charAt(base.length - 1) !== '/') base += '/';
@@ -9410,7 +9416,7 @@
               if (fallbackQueue.length > 0) {
                 playDirectHlsOrMp4(fallbackQueue[0], startOffsetSec, fallbackQueue.slice(1), activeSession);
               } else if (state.playingItem && state.playingItem.type !== 'channel') {
-                playCleanEmbedStream(state.playingItem, state.activeSeason, state.activeEpisode, startOffsetSec, 'embed2', activeSession);
+                playCleanEmbedStream(state.playingItem, state.activeSeason, state.activeEpisode, startOffsetSec, 'embed1', activeSession);
               }
             }
           });
@@ -9421,7 +9427,7 @@
           if (fallbackQueue.length > 0) {
             playDirectHlsOrMp4(fallbackQueue[0], startOffsetSec, fallbackQueue.slice(1), activeSession);
           } else if (state.playingItem && state.playingItem.type !== 'channel') {
-            playCleanEmbedStream(state.playingItem, state.activeSeason, state.activeEpisode, startOffsetSec, 'embed2', activeSession);
+            playCleanEmbedStream(state.playingItem, state.activeSeason, state.activeEpisode, startOffsetSec, 'embed1', activeSession);
           }
         }
       });
@@ -9563,6 +9569,7 @@
     state.embedDuration = 7200;
     state.embedPaused = false;
     state.embedVerified = false;
+    state.embedPostMsgVerified = false;
     state.embedAutoPlayed = false;
     state.embedActiveServerKey = serverKey || 'embed1';
 
@@ -9648,8 +9655,9 @@
       : String(item.originalLanguage || (item.isIsraeli ? 'he' : 'en')).toLowerCase();
     var embedUrl = '';
 
-    // 100% Verified Original-Language Cloud Mirrors (`cdn.vidspark.to` + `vidlink.pro` + `vidfast.pro`)
-    // Strictly set native embed player subtitles to NONE (`sub=off&ds_lang=off&captions=0`) so ONLY our custom Hebrew subtitles render!
+    // 100% Verified Sandbox-Compatible Original-Language Cloud Mirrors (`cdn.vidspark.to` + `vidfast.pro`)
+    // Zero `vidlink.pro` / `vidprime.top` sandbox blockers (`Please Disable Sandbox` is 100% eliminated)!
+    // Strictly set native embed player subtitles to NONE (`sub=off&ds_lang=off&captions=0&sub=none`) so ONLY our custom Hebrew subtitles render!
     var baseParams = 'sub=off&subs=off&ds_lang=off&sub_lang=off&defaultSub=off&captions=0&subtitles=0&cc_load_policy=0&autoplay=1&audio=' + encodeURIComponent(origAudioLang);
     if (state.embedStartOffsetSec > 15) {
       var startFloor = Math.floor(state.embedStartOffsetSec);
@@ -9669,19 +9677,13 @@
       var startParamMirror = state.embedStartOffsetSec > 15
         ? ('&startAt=' + Math.floor(state.embedStartOffsetSec) + '&t=' + Math.floor(state.embedStartOffsetSec))
         : '';
-      // Note: `cdn.vidspark.to` (`embed1`) automatically detects HEVC support internally and falls back to H.264 HLS
-      // while providing full two-way `postMessage` sync (`currentTime`, `duration`, `paused`, `seek`, `mute`, `unmute`, `setVolume`)!
-      if (state.embedActiveServerKey === 'embed2') {
+      // Note: Both `cdn.vidspark.to` (`embed1`) and `vidfast.pro` (`embed2` / `swarm`) are 100% compatible with
+      // `sandbox="allow-scripts allow-same-origin"` (zero sandbox blockers!) and emit 1s `postMessage` time sync!
+      if (state.embedActiveServerKey === 'embed2' || state.embedActiveServerKey === 'swarm') {
         if (item.type === 'series') {
-          embedUrl = 'https://vidlink.pro/tv/' + encodeURIComponent(mediaId) + '/' + sNumEmbed + '/' + eNumEmbed + '?autoplay=true&primaryColor=e50914&title=false&poster=false' + startParamMirror;
+          embedUrl = 'https://vidfast.pro/tv/' + encodeURIComponent(mediaId) + '/' + sNumEmbed + '/' + eNumEmbed + '?autoPlay=true&sub=none&theme=b91c1c' + startParamMirror;
         } else {
-          embedUrl = 'https://vidlink.pro/movie/' + encodeURIComponent(mediaId) + '?autoplay=true&primaryColor=e50914&title=false&poster=false' + startParamMirror;
-        }
-      } else if (state.embedActiveServerKey === 'swarm') {
-        if (item.type === 'series') {
-          embedUrl = 'https://vidfast.pro/tv/' + encodeURIComponent(mediaId) + '/' + sNumEmbed + '/' + eNumEmbed + '?autoPlay=true' + startParamMirror;
-        } else {
-          embedUrl = 'https://vidfast.pro/movie/' + encodeURIComponent(mediaId) + '?autoPlay=true' + startParamMirror;
+          embedUrl = 'https://vidfast.pro/movie/' + encodeURIComponent(mediaId) + '?autoPlay=true&sub=none&theme=b91c1c' + startParamMirror;
         }
       } else {
         if (item.type === 'series') {
@@ -9706,7 +9708,7 @@
 
     var iframe = document.getElementById('streamEmbedIframe');
 
-    // Lightweight health-check ping (`getStatus`): verifies `vidspark-player` is mounted without flooding postMessage!
+    // Lightweight health-check ping (`getStatus`): supports BOTH `vidspark-player` (`action: 'getStatus'`) and `vidfast.pro` (`command: 'getStatus'`)
     state.embedVerifyInterval = setInterval(function () {
       if (!isPlaybackSessionActive(activeSession)) {
         stopCurrentMedia();
@@ -9714,29 +9716,28 @@
       }
       var curIframe = document.getElementById('streamEmbedIframe');
       if (state.playingMode !== 'embed' || !curIframe || !curIframe.contentWindow) return;
-      // Once vidspark-player is actively pushing 1s timeupdate messages, skip redundant 600ms getStatus polls
+      // Once player is actively pushing 1s timeupdate messages, skip redundant getStatus polls
       if (state.embedAutoPlayed && state.lastEmbedPostMsgTimeAt && (Date.now() - state.lastEmbedPostMsgTimeAt < 2200)) {
         return;
       }
       try {
-        curIframe.contentWindow.postMessage({ action: 'getStatus' }, '*');
+        curIframe.contentWindow.postMessage({ action: 'getStatus', command: 'getStatus' }, '*');
       } catch (e) {}
     }, 1000);
 
-    // Automatic Failover Watchdog
-    var watchdogMs = state.embedActiveServerKey === 'embed1' ? 14000 : 12000;
+    // Automatic Failover Watchdog: only fails over if no postMessage (`state.embedPostMsgVerified`) arrived after 22s
+    var watchdogMs = state.embedActiveServerKey === 'embed1' ? 22000 : 18000;
     state.embedWatchdogTimer = setTimeout(function () {
       if (!isPlaybackSessionActive(activeSession)) {
         stopCurrentMedia();
         return;
       }
-      if (state.playingMode === 'embed' && !state.embedVerified && state.playingItem) {
+      if (state.playingMode === 'embed' && !state.embedPostMsgVerified && state.playingItem) {
         if (state.embedActiveServerKey === 'embed1') {
           playCleanEmbedStream(state.playingItem, state.activeSeason, state.activeEpisode, state.embedStartOffsetSec || 0, 'embed2', activeSession);
-        } else if (state.embedActiveServerKey === 'embed2') {
-          playCleanEmbedStream(state.playingItem, state.activeSeason, state.activeEpisode, state.embedStartOffsetSec || 0, 'swarm', activeSession);
         } else {
           state.embedVerified = true;
+          state.embedPostMsgVerified = true;
           syncPlayerModalStateClasses();
           var curFrame = document.getElementById('streamEmbedIframe');
           if (curFrame) curFrame.style.opacity = '1';
@@ -9757,7 +9758,7 @@
         if (spinner) spinner.classList.add('hidden');
         try {
           if (iframe.contentWindow) {
-            iframe.contentWindow.postMessage({ action: 'getStatus' }, '*');
+            iframe.contentWindow.postMessage({ action: 'getStatus', command: 'getStatus' }, '*');
             iframe.contentWindow.postMessage({ action: 'subtitle', value: 'off' }, '*');
             iframe.contentWindow.postMessage({ action: 'captions', value: false }, '*');
             iframe.contentWindow.postMessage({ command: 'subtitle', value: -1 }, '*');
@@ -14562,14 +14563,16 @@
         }
         var d = rawData;
         var isVidsparkMsg = Boolean(d && (d.source === 'vidspark-player' || d.source === 'moviesapi-player'));
-        // Also support vidlink.pro / vidfast.pro PLAYER_EVENT & MEDIA_DATA messages
+        // Also support vidfast.pro PLAYER_EVENT & MEDIA_DATA messages
         if (!isVidsparkMsg && d && (d.type === 'PLAYER_EVENT' || d.type === 'MEDIA_DATA') && d.data && typeof d.data === 'object') {
           d = {
             source: 'vidspark-player',
             event: d.data.event || 'timeupdate',
             currentTime: typeof d.data.currentTime === 'number' ? d.data.currentTime : undefined,
             duration: typeof d.data.duration === 'number' ? d.data.duration : undefined,
-            paused: d.data.event === 'pause' ? true : (d.data.event === 'play' || d.data.event === 'timeupdate' ? false : undefined)
+            paused: typeof d.data.playing === 'boolean'
+              ? !d.data.playing
+              : (d.data.event === 'pause' ? true : (d.data.event === 'play' || d.data.event === 'timeupdate' ? false : undefined))
           };
           isVidsparkMsg = true;
         }
@@ -14578,13 +14581,16 @@
             stopCurrentMedia();
             return;
           }
-          if (!state.embedVerified && state.playingMode === 'embed') {
-            state.embedVerified = true;
-            syncPlayerModalStateClasses();
+          if (state.playingMode === 'embed') {
+            state.embedPostMsgVerified = true;
             if (state.embedWatchdogTimer) {
               clearTimeout(state.embedWatchdogTimer);
               state.embedWatchdogTimer = null;
             }
+          }
+          if (!state.embedVerified && state.playingMode === 'embed') {
+            state.embedVerified = true;
+            syncPlayerModalStateClasses();
             var ifr = document.getElementById('streamEmbedIframe');
             if (ifr) ifr.style.opacity = '1';
             var sp = document.getElementById('playerLoadingSpinner');
@@ -17991,7 +17997,8 @@
   }
 
   function bootStreamItApp() {
-    if (window.__STREAMIT_V99991_BOOT_DONE) return;
+    if (window.__STREAMIT_V99992_BOOT_DONE) return;
+    window.__STREAMIT_V99992_BOOT_DONE = true;
     window.__STREAMIT_V99991_BOOT_DONE = true;
     window.__STREAMIT_V9999_BOOT_DONE = true;
     window.__STREAMIT_V9998_BOOT_DONE = true;

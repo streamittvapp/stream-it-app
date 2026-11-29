@@ -122,7 +122,7 @@ def is_high_quality_dash_blob(s_url):
         b64 += "=" * ((4 - len(b64) % 4) % 4)
         info = json.loads(base64.b64decode(b64).decode("utf-8", errors="ignore"))
         base = str(info.get("base") or "").lower()
-        if "/low/" in base or "/480p/" in base or "_480_h265_" in base or "_360_h265_" in base:
+        if "/low/" in base or "/480p/" in base or "_480_h265_" in base or "_360_h265_" in base or "sbcdn" in base:
             return False
         return base.startswith("http")
     except Exception:
@@ -241,7 +241,7 @@ def main():
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     payload = {
         "updatedAt": int(time.time()),
-        "version": "9.9.991",
+        "version": "9.9.992",
         "count": len(streams),
         "streams": streams,
     }
