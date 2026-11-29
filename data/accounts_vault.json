@@ -132,7 +132,7 @@
     "updatedAt": "2026-11-10 12:02",
     "updatedTs": 1794304920000,
     "accountState": {
-      "updatedTs": 1795976697268,
+      "updatedTs": 1795976958333,
       "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -379,6 +379,43 @@
                 ],
                 "genresHe": [
                   "מותחנים"
+                ],
+                "seasonsCount": 0
+              }
+            },
+            "movie-48650": {
+              "id": "movie-48650",
+              "imdbId": "tt1263750",
+              "tmdbId": "48650",
+              "title": "חדר ברומא",
+              "currentTime": 240,
+              "duration": 5842,
+              "percent": 4,
+              "season": 1,
+              "episode": 1,
+              "updatedAt": 1795976958333,
+              "snapshot": {
+                "id": "movie-48650",
+                "imdbId": "tt1263750",
+                "tmdbId": "48650",
+                "type": "movie",
+                "title": "חדר ברומא",
+                "originalTitle": "Habitación en Roma",
+                "year": "2010",
+                "rating": "6.4",
+                "runtimeHe": "שעתיים",
+                "ageRating": "12+",
+                "overview": "תשוקה וזהות לסבית בסרטו הקאמרי של אשף האירוטיקה והמסתורין הספרדי, חוליו מדם (סקס ולוסיה), שמתרחש כולו בחדר מלון אלגנטי. שחקנית רוסייה מגיעה לרומא לאודישן ופוגשת שם אישה ספרדייה אשתו של שייח ערבי שברחה מביתה. השתיים פותחות את עצמן האחת בפני השנייה, בלילה שהופך להיות הרבה מעבר לסטוץ משעשע. הלילה הזה יהיה לילה של תגליות והרבה שאלות פתוחות. בתפקידי משנה מופיעים הספרדייה החושנית נאג'ווה נימרי (הנאהבים מחוג הקרח הצפוני, סקס ולוסיה) והשחקן האיטלקי אנריקו לו ורסו (גנב הילדים, פארינלי).",
+                "poster": "https://image.tmdb.org/t/p/w500/4kF4qRXFd7MqX2bAJX3e3zQSxhV.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/abQxLSkGxpHyUxRjRXACt8NbiGf.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/abQxLSkGxpHyUxRjRXACt8NbiGf.jpg",
+                "genres": [
+                  "drama",
+                  "romance"
+                ],
+                "genresHe": [
+                  "דרמה",
+                  "רומנטיקה"
                 ],
                 "seasonsCount": 0
               }
