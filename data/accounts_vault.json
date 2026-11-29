@@ -132,7 +132,7 @@
     "updatedAt": "2026-11-10 12:02",
     "updatedTs": 1794304920000,
     "accountState": {
-      "updatedTs": 1795977259604,
+      "updatedTs": 1795977284204,
       "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -827,12 +827,12 @@
               "imdbId": "tt1263750",
               "tmdbId": "48650",
               "title": "חדר ברומא",
-              "currentTime": 5189,
+              "currentTime": 4889,
               "duration": 6446,
-              "percent": 80,
+              "percent": 76,
               "season": 1,
               "episode": 1,
-              "updatedAt": 1795977259604,
+              "updatedAt": 1795977284204,
               "snapshot": {
                 "id": "movie-48650",
                 "imdbId": "tt1263750",
