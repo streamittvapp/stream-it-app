@@ -132,7 +132,7 @@
     "updatedAt": "2026-11-10 12:02",
     "updatedTs": 1794304920000,
     "accountState": {
-      "updatedTs": 1795976680831,
+      "updatedTs": 1795976697268,
       "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -353,12 +353,12 @@
               "imdbId": "tt31192372",
               "tmdbId": "1101412",
               "title": "תלויה באוויר 2",
-              "currentTime": 230,
+              "currentTime": 240,
               "duration": 5842,
               "percent": 4,
               "season": 1,
               "episode": 1,
-              "updatedAt": 1795976680830,
+              "updatedAt": 1795976697268,
               "snapshot": {
                 "id": "movie-1101412",
                 "imdbId": "tt31192372",
