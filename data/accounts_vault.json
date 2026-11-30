@@ -132,7 +132,7 @@
     "updatedAt": "2026-11-10 12:02",
     "updatedTs": 1794304920000,
     "accountState": {
-      "updatedTs": 1796062499481,
+      "updatedTs": 1796062512066,
       "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -314,12 +314,12 @@
               "imdbId": "tt29516222",
               "tmdbId": "1127384",
               "title": "מים עמוקים",
-              "currentTime": 350,
+              "currentTime": 361,
               "duration": 6386,
-              "percent": 5,
+              "percent": 6,
               "season": 1,
               "episode": 1,
-              "updatedAt": 1796062499481,
+              "updatedAt": 1796062512066,
               "snapshot": {
                 "id": "movie-1127384",
                 "imdbId": "tt29516222",
