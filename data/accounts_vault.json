@@ -1344,9 +1344,9 @@
       },
       "subPrefs": {
         "schemaVer": 2,
-        "updatedAt": 1795741011690,
+        "updatedAt": 1796062245238,
         "size": "large",
-        "fontPx": 37,
+        "fontPx": 45,
         "color": "white",
         "bg": "none",
         "bottomPct": 7.5
