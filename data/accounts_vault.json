@@ -132,7 +132,7 @@
     "updatedAt": "2026-11-10 12:02",
     "updatedTs": 1794304920000,
     "accountState": {
-      "updatedTs": 1796016202787,
+      "updatedTs": 1796062210352,
       "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -314,12 +314,12 @@
               "imdbId": "tt29516222",
               "tmdbId": "1127384",
               "title": "מים עמוקים",
-              "currentTime": 98,
+              "currentTime": 100,
               "duration": 6386,
               "percent": 3,
               "season": 1,
               "episode": 1,
-              "updatedAt": 1795741047189,
+              "updatedAt": 1796062210352,
               "snapshot": {
                 "id": "movie-1127384",
                 "imdbId": "tt29516222",
@@ -822,6 +822,7 @@
               "seasonsCount": 0
             }
           },
+          "watchlistUpdatedAt": 1795865078705,
           "deletedProgressIds": {
             "27": 1794432189831,
             "278": 1794686259883,
@@ -962,18 +963,17 @@
             "series-96677": 1795134759260,
             "tt2531336": 1795134759260,
             "movie-96677": 1795134759260,
-            "movie-1127384": 1795740906389,
-            "tt29516222": 1795740906389,
-            "series-1127384": 1795740906389,
             "movie-662707": 1795741291231,
             "tt1742179": 1795741291231,
             "series-662707": 1795741291231,
             "movie-48650": 1795977303392,
             "tt1263750": 1795977303392,
-            "series-48650": 1795977303392
+            "series-48650": 1795977303392,
+            "movie-1127384": 1795740906389,
+            "tt29516222": 1795740906389,
+            "series-1127384": 1795740906389
           },
-          "progressClearedAt": 1794432225027,
-          "watchlistUpdatedAt": 1795865078705
+          "progressClearedAt": 1794432225027
         },
         "prof-1794166536010": {
           "watchlist": [],
