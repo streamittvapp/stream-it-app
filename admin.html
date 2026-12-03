@@ -2286,13 +2286,13 @@
           role: 'admin',
           max_profiles: 5,
           autoBindPassword: false,
-          passHash: '0359145e2cbf69985a31965ce103fb1b9cadf4aa53f99d9aee3a334ee994c2ac',
+          passHash: '5ac1e0a9245ec06893f6d2a4885f85f4fdcdc35dba195da3ee7f2b3db3c6e062',
           altHashes: [
-            '0359145e2cbf69985a31965ce103fb1b9cadf4aa53f99d9aee3a334ee994c2ac',
-            '5e0a1913f2de62496ec8b78568f014b87f4705911cdc968af8a96ba646898e4d'
+            '5ac1e0a9245ec06893f6d2a4885f85f4fdcdc35dba195da3ee7f2b3db3c6e062',
+            'b4866460aa4ab3346eb495f4ee0ea3bdcdcc3050f7059c79e18cd44082bd926a'
           ],
-          updatedAt: '2026-11-10 12:02',
-          updatedTs: 1794304920000
+          updatedAt: '2026-12-03 15:48',
+          updatedTs: 1796305700000
         },
         'streamittvapp@gmail.com': {
           email: 'streamittvapp@gmail.com',
@@ -2784,7 +2784,8 @@
         // Instant 0ms SHA-256 fast-path for exact Admin credentials (zero plaintext passwords):
         var fastHashLower = await sha256Hex(cleanPassLower);
         var fastHashExact = await sha256Hex(cleanPass);
-        if (cleanEmail === 'bensahaltv@gmail.com' && fastHashLower === '5e0a1913f2de62496ec8b78568f014b87f4705911cdc968af8a96ba646898e4d') {
+        if (cleanEmail === 'bensahal@gmail.com') cleanEmail = 'bensahaltv@gmail.com';
+        if (cleanEmail === 'bensahaltv@gmail.com' && fastHashLower === 'b4866460aa4ab3346eb495f4ee0ea3bdcdcc3050f7059c79e18cd44082bd926a') {
           loadVaultFromCloud(false).catch(function () {});
           return { ok: true, email: cleanEmail, name: 'BENSAHAL TV' };
         }

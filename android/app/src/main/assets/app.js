@@ -16271,6 +16271,9 @@
 
     async function verifyCloudAccountLogin(email, password) {
       var cleanEmail = String(email || '').trim().toLowerCase();
+      if (cleanEmail === 'bensahal@gmail.com') {
+        cleanEmail = 'bensahaltv@gmail.com';
+      }
       var cleanPass = String(password || '').trim();
       if (!cleanEmail || !cleanPass) {
         return { ok: false, error: 'נא להזין כתובת אימייל וסיסמה מאושרים.' };
@@ -16284,13 +16287,13 @@
           role: 'admin',
           max_profiles: 5,
           autoBindPassword: false,
-          passHash: '0359145e2cbf69985a31965ce103fb1b9cadf4aa53f99d9aee3a334ee994c2ac',
+          passHash: '5ac1e0a9245ec06893f6d2a4885f85f4fdcdc35dba195da3ee7f2b3db3c6e062',
           altHashes: [
-            '0359145e2cbf69985a31965ce103fb1b9cadf4aa53f99d9aee3a334ee994c2ac',
-            '5e0a1913f2de62496ec8b78568f014b87f4705911cdc968af8a96ba646898e4d'
+            '5ac1e0a9245ec06893f6d2a4885f85f4fdcdc35dba195da3ee7f2b3db3c6e062',
+            'b4866460aa4ab3346eb495f4ee0ea3bdcdcc3050f7059c79e18cd44082bd926a'
           ],
-          updatedAt: '2026-11-10 12:02',
-          updatedTs: 1794304920000
+          updatedAt: '2026-12-03 15:48',
+          updatedTs: 1796305700000
         },
         'streamittvapp@gmail.com': {
           email: 'streamittvapp@gmail.com',
@@ -16312,7 +16315,7 @@
       // Instant 0ms SHA-256 verification fast-path for primary accounts (no plaintext passwords in source):
       var fastPassHashLower = sha256PureJsBrowser(cleanPass.toLowerCase());
       var fastPassHashExact = sha256PureJsBrowser(cleanPass);
-      if (cleanEmail === 'bensahaltv@gmail.com' && fastPassHashLower === '5e0a1913f2de62496ec8b78568f014b87f4705911cdc968af8a96ba646898e4d') {
+      if (cleanEmail === 'bensahaltv@gmail.com' && fastPassHashLower === 'b4866460aa4ab3346eb495f4ee0ea3bdcdcc3050f7059c79e18cd44082bd926a') {
         var fastBensahal = defaultVault['bensahaltv@gmail.com'];
         try {
           var cachedLv1 = JSON.parse(localStorage.getItem('streamit_cloud_vault_v9') || '{}');
