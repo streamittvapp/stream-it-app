@@ -7,6 +7,7 @@ import org.json.JSONObject;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
@@ -18,18 +19,28 @@ import java.net.URI;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.net.URLEncoder;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 /**
  * Built-in Native Android Stream & HLS Proxy Server (127.0.0.1:8092).
@@ -42,13 +53,35 @@ public class StreamItEmbeddedServer {
     private static final String USER_AGENT =
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
+    private static volatile StreamItEmbeddedServer activeInstance;
+
+    public static StreamItEmbeddedServer getActiveInstance() {
+        return activeInstance;
+    }
+
     private ServerSocket serverSocket;
     private volatile boolean running = false;
     private final ExecutorService executor = Executors.newCachedThreadPool();
+    private final StreamItTorrentEngine torrentEngine;
 
     private final Map<String, String> wasmCache = new ConcurrentHashMap<>();
     private final Map<String, CachedItem> directStreamCache = new ConcurrentHashMap<>();
+    private final Map<String, CachedItem> allStreamsCache = new ConcurrentHashMap<>();
+    private final Map<String, CachedItem> subtitleProvidersCache = new ConcurrentHashMap<>();
     private final Map<String, CachedItem> hlsTokenCache = new ConcurrentHashMap<>();
+
+    public StreamItEmbeddedServer() {
+        this(null);
+    }
+
+    public StreamItEmbeddedServer(File cacheDir) {
+        this.torrentEngine = new StreamItTorrentEngine(cacheDir);
+        activeInstance = this;
+    }
+
+    public StreamItTorrentEngine getTorrentEngine() {
+        return torrentEngine;
+    }
 
     private static class CachedItem {
         final long timestampMs;
@@ -79,6 +112,12 @@ public class StreamItEmbeddedServer {
     public synchronized void stop() {
         running = false;
         try {
+            if (torrentEngine != null) {
+                torrentEngine.shutdown();
+            }
+        } catch (Exception ignored) {
+        }
+        try {
             if (serverSocket != null) {
                 serverSocket.close();
             }
@@ -88,7 +127,7 @@ public class StreamItEmbeddedServer {
 
     private void handleClient(Socket client) {
         try {
-            client.setSoTimeout(15000);
+            client.setSoTimeout(30000);
             InputStream in = client.getInputStream();
             OutputStream out = client.getOutputStream();
             BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
@@ -99,10 +138,13 @@ public class StreamItEmbeddedServer {
                 return;
             }
 
-            // Consume headers
+            // Capture Range header while consuming request headers
+            String rangeHeader = null;
             String headerLine;
             while ((headerLine = reader.readLine()) != null && !headerLine.isEmpty()) {
-                // drain headers
+                if (headerLine.toLowerCase(Locale.US).startsWith("range:")) {
+                    rangeHeader = headerLine.substring(6).trim();
+                }
             }
 
             String[] parts = requestLine.split(" ");
@@ -111,7 +153,7 @@ public class StreamItEmbeddedServer {
                 return;
             }
 
-            String method = parts[0].toUpperCase();
+            String method = parts[0].toUpperCase(Locale.US);
             String fullTarget = parts[1];
 
             if ("OPTIONS".equals(method)) {
@@ -131,13 +173,37 @@ public class StreamItEmbeddedServer {
             Map<String, String> params = parseQuery(query);
 
             if ("/api/health".equals(path)) {
-                byte[] body = "{\"ok\":true,\"mode\":\"android_embedded_server\",\"version\":\"9.9.93\",\"ota_ver_url\":\"https://is.gd/streamittv_ver\",\"ota_apk_url\":\"https://is.gd/streamittv_apk\"}"
+                byte[] body = "{\"ok\":true,\"mode\":\"android_embedded_server_v10\",\"version\":\"10.0.0\",\"native_exoplayer\":true,\"native_torrent\":true,\"wizdom_subs\":true,\"ota_ver_url\":\"https://is.gd/streamittv_ver\",\"ota_apk_url\":\"https://is.gd/streamittv_apk\"}"
                         .getBytes(StandardCharsets.UTF_8);
                 sendResponse(out, 200, "application/json; charset=utf-8", body);
             } else if ("/api/ota".equals(path)) {
                 handleOtaProxy(out, params);
+            } else if ("/api/streams".equals(path)) {
+                handleAllStreams(out, params);
             } else if ("/api/direct-stream".equals(path)) {
                 handleDirectStream(out, params);
+            } else if ("/api/torrent-stream".equals(path)) {
+                client.setSoTimeout(0);
+                String hash = getOrDefault(params, "hash", "").trim();
+                int fileIdx = -1;
+                try {
+                    String fStr = getOrDefault(params, "fileIdx", "-1").trim();
+                    if (!fStr.isEmpty()) fileIdx = Integer.parseInt(fStr);
+                } catch (Exception ignored) {
+                }
+                String title = getOrDefault(params, "title", "");
+                torrentEngine.serveHttpRangeStream(client, out, method, rangeHeader, hash, fileIdx, title);
+            } else if ("/api/torrent-status".equals(path)) {
+                sendResponse(out, 200, "application/json; charset=utf-8", torrentEngine.getStatusJson().getBytes(StandardCharsets.UTF_8));
+            } else if ("/api/torrent-stop".equals(path)) {
+                torrentEngine.stopActiveTorrent();
+                sendResponse(out, 200, "application/json; charset=utf-8", "{\"ok\":true}".getBytes(StandardCharsets.UTF_8));
+            } else if ("/api/debrid-resolve".equals(path)) {
+                handleDebridResolve(out, params);
+            } else if ("/api/subtitles/providers".equals(path)) {
+                handleSubtitleProviders(out, params);
+            } else if ("/api/subtitles/fetch".equals(path)) {
+                handleSubtitleFetch(out, params);
             } else if ("/api/hls-proxy".equals(path)) {
                 handleHlsProxy(out, params);
             } else if ("/api/youtube/search".equals(path)) {
@@ -387,6 +453,657 @@ public class StreamItEmbeddedServer {
             return err.toString();
         } catch (Exception ignored) {
             return "{\"ok\":false}";
+        }
+    }
+
+    /**
+     * REAL Multi-Provider Stream Aggregator (`/api/streams`):
+     * Fetches Direct 1080p HLS (Nebula w7dn, Vega vjej) + Real Torrentio Swarm (ThePirateBay, YTS, 1337x, RARBG, TorrentGalaxy) in parallel!
+     */
+    public String fetchAllStreamSourcesSync(
+            String rawType,
+            String rawImdbId,
+            String rawTmdbId,
+            String rawSeason,
+            String rawEpisode,
+            String rawOrigLang,
+            String rawTitle,
+            String rawYear,
+            String debridProvider,
+            String debridKey
+    ) {
+        final String itemType = ("series".equalsIgnoreCase(rawType) || "tv".equalsIgnoreCase(rawType)) ? "series" : "movie";
+        final String imdbId = (rawImdbId != null) ? rawImdbId.split(":")[0].trim() : "";
+        final String tmdbId = (rawTmdbId != null) ? rawTmdbId.replaceAll("\\D", "") : "";
+        final String season = (rawSeason != null && !rawSeason.replaceAll("\\D", "").isEmpty()) ? rawSeason.replaceAll("\\D", "") : "1";
+        final String episode = (rawEpisode != null && !rawEpisode.replaceAll("\\D", "").isEmpty()) ? rawEpisode.replaceAll("\\D", "") : "1";
+        final String origLang = (rawOrigLang != null && !rawOrigLang.trim().isEmpty()) ? rawOrigLang.trim().toLowerCase(Locale.US) : "en";
+        final String title = (rawTitle != null) ? rawTitle.trim() : "";
+        final String year = (rawYear != null) ? rawYear.replaceAll("\\D", "") : "";
+        final String debProv = (debridProvider != null) ? debridProvider.trim().toLowerCase(Locale.US) : "";
+        final String debKey = (debridKey != null) ? debridKey.trim() : "";
+        final boolean hasDebrid = !debKey.isEmpty() && ("realdebrid".equals(debProv) || "torbox".equals(debProv));
+
+        String cacheKey = itemType + ":" + imdbId + ":" + tmdbId + ":" + season + ":" + episode + ":" + origLang + ":" + (hasDebrid ? debProv : "p2p");
+        long now = System.currentTimeMillis();
+        CachedItem cached = allStreamsCache.get(cacheKey);
+        if (cached != null && (now - cached.timestampMs) < 300_000L) {
+            return cached.value;
+        }
+
+        // Launch Direct 1080p + Vega HD + Torrentio Swarm queries in parallel
+        Future<JSONObject> nebulaFuture = executor.submit(() -> {
+            if (tmdbId.isEmpty()) return null;
+            try {
+                String resStr = resolveDirectStreamSync(itemType, imdbId, tmdbId, season, episode + "?source=w7dn", origLang, title, year);
+                JSONObject j = new JSONObject(resStr);
+                if (j.optBoolean("ok", false)) {
+                    String sUrl = j.optString("streamUrl", "");
+                    if (sUrl.startsWith("http")) {
+                        JSONObject item = new JSONObject();
+                        item.put("id", "direct-nebula-1080p");
+                        item.put("provider", "Nebula 1080p");
+                        item.put("badge", "⚡ 1080p ישיר (מיידי)");
+                        item.put("quality", "1080p");
+                        item.put("title", "Nebula Full HD 1080p • שפת מקור • ניגון מיידי");
+                        item.put("meta", "Direct HLS • 0 שניות המתנה");
+                        item.put("streamUrl", sUrl);
+                        item.put("url", sUrl);
+                        item.put("isDirectUrl", true);
+                        item.put("isTorrent", false);
+                        item.put("peers", 999);
+                        return item;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return null;
+        });
+
+        Future<JSONObject> vegaFuture = executor.submit(() -> {
+            if (tmdbId.isEmpty() || !"en".equalsIgnoreCase(origLang)) return null;
+            try {
+                String vpPath = "series".equals(itemType)
+                        ? ("/api/vidora/v1/tv/" + tmdbId + "/" + season + "/" + episode + "?source=vjej")
+                        : ("/api/vidora/v1/movie/" + tmdbId + "?source=vjej");
+                Map<String, String> hVp = new HashMap<>();
+                hVp.put("User-Agent", USER_AGENT);
+                hVp.put("Referer", "https://cdn.vidspark.to/");
+                hVp.put("Origin", "https://cdn.vidspark.to");
+                hVp.put("x-player-key", "f3b72e73c80c9a996574379798703796a1936efa3516a7105cb0e43048b46b5a");
+                String vpRaw = new String(httpGetBytes("https://cdn.vidspark.to" + vpPath, hVp, 4500), StandardCharsets.UTF_8);
+                JSONObject vpObj = new JSONObject(vpRaw);
+                if (!vpObj.optBoolean("result", true)) return null;
+                JSONArray srcs = vpObj.optJSONArray("sources");
+                if (srcs != null && srcs.length() > 0) {
+                    String sUrl = srcs.getJSONObject(0).optString("url", "");
+                    if (sUrl.startsWith("http") && sUrl.contains(".m3u8")) {
+                        String proxied = "http://127.0.0.1:" + PORT + "/api/hls-proxy?url="
+                                + URLEncoder.encode(sUrl, "UTF-8")
+                                + "&origin=" + URLEncoder.encode("https://cdn.vidspark.to", "UTF-8");
+                        JSONObject item = new JSONObject();
+                        item.put("id", "direct-vega-hd");
+                        item.put("provider", "Vega HD");
+                        item.put("badge", "⚡ HD מהיר (גיבוי)");
+                        item.put("quality", "720p/1080p");
+                        item.put("title", "Vega Direct HLS • אנגלית • ניגון מהיר");
+                        item.put("meta", "Direct HLS • שרת גיבוי");
+                        item.put("streamUrl", proxied);
+                        item.put("url", proxied);
+                        item.put("isDirectUrl", true);
+                        item.put("isTorrent", false);
+                        item.put("peers", 888);
+                        return item;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            return null;
+        });
+
+        Future<List<JSONObject>> torrentioFuture = executor.submit(() -> {
+            List<JSONObject> out = new ArrayList<>();
+            if (imdbId.isEmpty() || !imdbId.startsWith("tt")) return out;
+            try {
+                String targetId = "series".equals(itemType) ? (imdbId + ":" + season + ":" + episode) : imdbId;
+                String tUrl = "https://torrentio.strem.fun/sort=seeders|qualityfilter=cam,scr,unknown/stream/"
+                        + itemType + "/" + URLEncoder.encode(targetId, "UTF-8") + ".json";
+                Map<String, String> hdrs = new HashMap<>();
+                hdrs.put("User-Agent", USER_AGENT);
+                hdrs.put("Accept", "application/json");
+                String raw = new String(httpGetBytes(tUrl, hdrs, 5200), StandardCharsets.UTF_8);
+                JSONObject root = new JSONObject(raw);
+                JSONArray arr = root.optJSONArray("streams");
+                if (arr == null) return out;
+
+                Pattern seedPat = Pattern.compile("👤\\s*(\\d+)");
+                Pattern sizePat = Pattern.compile("💾\\s*([0-9.]+\\s*[GMK]B)", Pattern.CASE_INSENSITIVE);
+                Pattern provPat = Pattern.compile("⚙️\\s*([^\\n]+)");
+                Pattern badLangPat = Pattern.compile("(?i)\\b(hindi|tamil|telugu|malayalam|kannada|camrip|hdcam|telesync|hdts|tsrip|1xbet)\\b");
+
+                HashSet<String> seenHashes = new HashSet<>();
+                for (int i = 0; i < arr.length() && out.size() < 20; i++) {
+                    JSONObject s = arr.optJSONObject(i);
+                    if (s == null) continue;
+                    String infoHash = s.optString("infoHash", "").trim().toLowerCase(Locale.US);
+                    if (infoHash.length() < 32 || !seenHashes.add(infoHash)) continue;
+
+                    String nameRaw = s.optString("name", "").replace("\r", "");
+                    String titleRaw = s.optString("title", "").replace("\r", "");
+                    String combined = nameRaw + " " + titleRaw;
+                    if (!"hi".equalsIgnoreCase(origLang) && badLangPat.matcher(combined).find()) {
+                        continue;
+                    }
+                    // Reject Russian-only dubbed rips (keep multi-audio English or original language)
+                    if (!"ru".equalsIgnoreCase(origLang) && titleRaw.contains("🇷🇺") && !titleRaw.contains("🇬🇧") && !titleRaw.contains("🇺🇸") && !combined.toLowerCase(Locale.US).contains("eng")) {
+                        continue;
+                    }
+
+                    int seeders = 0;
+                    Matcher sm = seedPat.matcher(titleRaw);
+                    if (sm.find()) {
+                        try { seeders = Integer.parseInt(sm.group(1)); } catch (Exception ignored) {}
+                    }
+                    if (!hasDebrid && seeders < 3) {
+                        continue;
+                    }
+
+                    String sizeStr = "";
+                    Matcher szm = sizePat.matcher(titleRaw);
+                    if (szm.find()) sizeStr = szm.group(1).trim();
+
+                    String provName = "PirateBay / Torrentio";
+                    Matcher pm = provPat.matcher(titleRaw);
+                    if (pm.find()) {
+                        provName = pm.group(1).trim();
+                        if (provName.length() > 26) provName = provName.substring(0, 26);
+                    }
+
+                    String qualBadge = "1080p HD";
+                    String lowerComb = combined.toLowerCase(Locale.US);
+                    if (lowerComb.contains("4k") || lowerComb.contains("2160p")) {
+                        qualBadge = (lowerComb.contains("hdr") || lowerComb.contains("dv")) ? "4K HDR" : "4K UHD";
+                    } else if (lowerComb.contains("1080p")) {
+                        qualBadge = lowerComb.contains("bluray") ? "1080p BluRay" : "1080p WEB-DL";
+                    } else if (lowerComb.contains("720p")) {
+                        qualBadge = "720p HD";
+                    }
+
+                    String firstLine = titleRaw.split("\\n")[0].trim();
+                    if (firstLine.length() > 62) firstLine = firstLine.substring(0, 62) + "…";
+                    int fileIdx = s.has("fileIdx") ? s.optInt("fileIdx", -1) : -1;
+
+                    String playUrl;
+                    String badgeLabel;
+                    if (hasDebrid) {
+                        playUrl = "http://127.0.0.1:" + PORT + "/api/debrid-resolve?provider=" + URLEncoder.encode(debProv, "UTF-8")
+                                + "&key=" + URLEncoder.encode(debKey, "UTF-8")
+                                + "&hash=" + URLEncoder.encode(infoHash, "UTF-8")
+                                + "&fileIdx=" + fileIdx;
+                        badgeLabel = "🚀 " + qualBadge + " • " + provName + " (Debrid)";
+                    } else {
+                        playUrl = "http://127.0.0.1:" + PORT + "/api/torrent-stream?hash=" + URLEncoder.encode(infoHash, "UTF-8")
+                                + "&fileIdx=" + fileIdx
+                                + "&title=" + URLEncoder.encode(title.isEmpty() ? firstLine : title, "UTF-8");
+                        badgeLabel = "🏴‍☠️ " + qualBadge + " • " + provName;
+                    }
+
+                    JSONObject entry = new JSONObject();
+                    entry.put("id", "torrent-" + infoHash.substring(0, 10));
+                    entry.put("provider", provName);
+                    entry.put("badge", badgeLabel);
+                    entry.put("quality", qualBadge);
+                    entry.put("title", firstLine.isEmpty() ? (provName + " " + qualBadge) : firstLine);
+                    entry.put("meta", "👤 " + seeders + " זורמים" + (sizeStr.isEmpty() ? "" : (" • 💾 " + sizeStr)));
+                    entry.put("streamUrl", playUrl);
+                    entry.put("url", playUrl);
+                    entry.put("infoHash", infoHash);
+                    entry.put("fileIdx", fileIdx);
+                    entry.put("size", sizeStr);
+                    entry.put("peers", seeders);
+                    entry.put("isDirectUrl", hasDebrid);
+                    entry.put("isTorrent", !hasDebrid);
+                    entry.put("isDebrid", hasDebrid);
+                    out.add(entry);
+                }
+            } catch (Exception ignored) {
+            }
+            return out;
+        });
+
+        JSONArray finalStreams = new JSONArray();
+        try {
+            JSONObject neb = nebulaFuture.get(5200, TimeUnit.MILLISECONDS);
+            if (neb != null) finalStreams.put(neb);
+        } catch (Exception ignored) {
+        }
+        try {
+            List<JSONObject> tList = torrentioFuture.get(5600, TimeUnit.MILLISECONDS);
+            if (tList != null) {
+                for (JSONObject tObj : tList) {
+                    finalStreams.put(tObj);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            JSONObject veg = vegaFuture.get(1500, TimeUnit.MILLISECONDS);
+            if (veg != null) finalStreams.put(veg);
+        } catch (Exception ignored) {
+        }
+
+        JSONObject resp = new JSONObject();
+        try {
+            resp.put("ok", true);
+            resp.put("count", finalStreams.length());
+            resp.put("streams", finalStreams);
+        } catch (Exception ignored) {
+        }
+        String respStr = resp.toString();
+        if (finalStreams.length() > 0) {
+            allStreamsCache.put(cacheKey, new CachedItem(now, respStr));
+        }
+        return respStr;
+    }
+
+    private void handleAllStreams(OutputStream out, Map<String, String> params) throws Exception {
+        String itemType = getOrDefault(params, "type", "movie").trim();
+        String imdbId = getOrDefault(params, "id", getOrDefault(params, "imdb_id", "")).trim();
+        String tmdbId = getOrDefault(params, "tmdb_id", "").trim();
+        String season = getOrDefault(params, "season", "1").trim();
+        String episode = getOrDefault(params, "episode", "1").trim();
+        String origLang = getOrDefault(params, "orig_lang", "en").trim();
+        String title = getOrDefault(params, "title", "").trim();
+        String year = getOrDefault(params, "year", "").trim();
+        String debProv = getOrDefault(params, "debrid_provider", "").trim();
+        String debKey = getOrDefault(params, "debrid_key", "").trim();
+
+        String jsonStr = fetchAllStreamSourcesSync(itemType, imdbId, tmdbId, season, episode, origLang, title, year, debProv, debKey);
+        sendResponse(out, 200, "application/json; charset=utf-8", jsonStr.getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Optional Real-Debrid / TorBox Instant 4K HDR HTTPS Resolver (`/api/debrid-resolve`).
+     */
+    public String resolveDebridStreamSync(String provider, String apiKey, String infoHash, int fileIdx) {
+        try {
+            if (apiKey == null || apiKey.trim().isEmpty() || infoHash == null || infoHash.trim().isEmpty()) {
+                return "";
+            }
+            String prov = provider != null ? provider.trim().toLowerCase(Locale.US) : "";
+            String cleanHash = infoHash.trim().toLowerCase(Locale.US);
+            String magnet = "magnet:?xt=urn:btih:" + cleanHash;
+
+            if ("realdebrid".equals(prov)) {
+                Map<String, String> authHdr = new HashMap<>();
+                authHdr.put("Authorization", "Bearer " + apiKey.trim());
+                authHdr.put("User-Agent", USER_AGENT);
+                // 1. Add magnet
+                String addResp = httpPostForm("https://api.real-debrid.com/rest/1.0/torrents/addMagnet",
+                        "magnet=" + URLEncoder.encode(magnet, "UTF-8"), authHdr, 8000);
+                JSONObject addObj = new JSONObject(addResp);
+                String tId = addObj.optString("id", "");
+                if (tId.isEmpty()) return "";
+                // 2. Select files (all or specific)
+                httpPostForm("https://api.real-debrid.com/rest/1.0/torrents/selectFiles/" + tId,
+                        "files=" + (fileIdx >= 0 ? String.valueOf(fileIdx + 1) : "all"), authHdr, 8000);
+                // 3. Get torrent info and link
+                String infoResp = new String(httpGetBytes("https://api.real-debrid.com/rest/1.0/torrents/info/" + tId, authHdr, 8000), StandardCharsets.UTF_8);
+                JSONObject infoObj = new JSONObject(infoResp);
+                JSONArray links = infoObj.optJSONArray("links");
+                if (links == null || links.length() == 0) return "";
+                String firstLink = links.optString(0, "");
+                if (firstLink.isEmpty()) return "";
+                // 4. Unrestrict link -> Direct CDN HTTPS URL!
+                String unResp = httpPostForm("https://api.real-debrid.com/rest/1.0/unrestrict/link",
+                        "link=" + URLEncoder.encode(firstLink, "UTF-8"), authHdr, 8000);
+                JSONObject unObj = new JSONObject(unResp);
+                return unObj.optString("download", "");
+            }
+        } catch (Exception ignored) {
+        }
+        return "";
+    }
+
+    private void handleDebridResolve(OutputStream out, Map<String, String> params) throws Exception {
+        String provider = getOrDefault(params, "provider", "").trim();
+        String key = getOrDefault(params, "key", "").trim();
+        String hash = getOrDefault(params, "hash", "").trim();
+        int fileIdx = -1;
+        try { fileIdx = Integer.parseInt(getOrDefault(params, "fileIdx", "-1").trim()); } catch (Exception ignored) {}
+        String directUrl = resolveDebridStreamSync(provider, key, hash, fileIdx);
+        JSONObject resp = new JSONObject();
+        resp.put("ok", !directUrl.isEmpty());
+        resp.put("url", directUrl);
+        sendResponse(out, !directUrl.isEmpty() ? 200 : 502, "application/json; charset=utf-8", resp.toString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Multi-Provider Israeli Hebrew Subtitles Aggregator (`/api/subtitles/providers`):
+     * 1. Wizdom.xyz Israel (Human Israeli Translations - Priority #1!)
+     * 2. OpenSubtitles REST (VLSub API - Hebrew)
+     * 3. OpenSubtitles Stremio v3 (Hebrew + clean English WEB-DL for AI fallback)
+     */
+    public String fetchSubtitleProvidersSync(String rawType, String rawImdbId, String rawSeason, String rawEpisode) {
+        final String itemType = ("series".equalsIgnoreCase(rawType) || "tv".equalsIgnoreCase(rawType)) ? "series" : "movie";
+        final String imdbId = (rawImdbId != null) ? rawImdbId.split(":")[0].trim() : "";
+        final String imdbDigits = imdbId.replaceAll("\\D", "").replaceFirst("^0+", "");
+        final String season = (rawSeason != null && !rawSeason.replaceAll("\\D", "").isEmpty()) ? rawSeason.replaceAll("\\D", "") : "1";
+        final String episode = (rawEpisode != null && !rawEpisode.replaceAll("\\D", "").isEmpty()) ? rawEpisode.replaceAll("\\D", "") : "1";
+
+        if (imdbId.isEmpty() || !imdbId.startsWith("tt")) {
+            return "{\"ok\":true,\"tracks\":[],\"englishTracks\":[]}";
+        }
+
+        String cacheKey = itemType + ":" + imdbId + ":" + season + ":" + episode;
+        long now = System.currentTimeMillis();
+        CachedItem cached = subtitleProvidersCache.get(cacheKey);
+        if (cached != null && (now - cached.timestampMs) < 600_000L) {
+            return cached.value;
+        }
+
+        // 1. Wizdom.xyz Israel
+        Future<List<JSONObject>> wizdomFuture = executor.submit(() -> {
+            List<JSONObject> list = new ArrayList<>();
+            try {
+                String wUrl = "series".equals(itemType)
+                        ? ("https://wizdom.xyz/api/search?action=by_id&imdb=" + URLEncoder.encode(imdbId, "UTF-8") + "&season=" + season + "&episode=" + episode)
+                        : ("https://wizdom.xyz/api/search?action=by_id&imdb=" + URLEncoder.encode(imdbId, "UTF-8"));
+                Map<String, String> hdrs = new HashMap<>();
+                hdrs.put("User-Agent", USER_AGENT);
+                String raw = new String(httpGetBytes(wUrl, hdrs, 4200), StandardCharsets.UTF_8).trim();
+                if (!raw.startsWith("[")) return list;
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length() && list.size() < 8; i++) {
+                    JSONObject w = arr.optJSONObject(i);
+                    if (w == null) continue;
+                    String subId = String.valueOf(w.opt("id"));
+                    if (subId == null || subId.isEmpty() || "null".equals(subId)) continue;
+                    String verName = w.optString("versioname", "גרסה #" + (i + 1)).trim();
+                    if (verName.length() > 54) verName = verName.substring(0, 54) + "…";
+                    String rawZipUrl = "https://wizdom.xyz/api/files/sub/" + subId;
+                    String fetchUrl = "http://127.0.0.1:" + PORT + "/api/subtitles/fetch?provider=wizdom&url=" + URLEncoder.encode(rawZipUrl, "UTF-8");
+
+                    JSONObject tr = new JSONObject();
+                    tr.put("id", "wizdom-" + subId);
+                    tr.put("provider", "wizdom");
+                    tr.put("providerLabel", "Wizdom ישראל");
+                    tr.put("lang", "he");
+                    tr.put("release", verName);
+                    tr.put("label", "🇮🇱 Wizdom ישראל — " + verName);
+                    tr.put("url", fetchUrl);
+                    tr.put("rawUrl", rawZipUrl);
+                    tr.put("score", 10000 - (i * 10) + (verName.toLowerCase(Locale.US).contains("web") ? 500 : 0));
+                    list.add(tr);
+                }
+            } catch (Exception ignored) {
+            }
+            return list;
+        });
+
+        // 2. OpenSubtitles REST (VLSub API)
+        Future<List<JSONObject>> osRestFuture = executor.submit(() -> {
+            List<JSONObject> list = new ArrayList<>();
+            if (imdbDigits.isEmpty()) return list;
+            try {
+                String u = "series".equals(itemType)
+                        ? ("https://rest.opensubtitles.org/search/episode-" + episode + "/imdbid-" + imdbDigits + "/season-" + season + "/sublanguageid-heb")
+                        : ("https://rest.opensubtitles.org/search/imdbid-" + imdbDigits + "/sublanguageid-heb");
+                Map<String, String> hdrs = new HashMap<>();
+                hdrs.put("User-Agent", USER_AGENT);
+                hdrs.put("X-User-Agent", "VLSub 0.10.2");
+                String raw = new String(httpGetBytes(u, hdrs, 4200), StandardCharsets.UTF_8).trim();
+                if (!raw.startsWith("[")) return list;
+                JSONArray arr = new JSONArray(raw);
+                for (int i = 0; i < arr.length() && list.size() < 6; i++) {
+                    JSONObject o = arr.optJSONObject(i);
+                    if (o == null) continue;
+                    String fmt = o.optString("SubFormat", "srt").toLowerCase(Locale.US);
+                    if (!"srt".equals(fmt) && !"vtt".equals(fmt)) continue;
+                    String dl = o.optString("SubDownloadLink", "").replaceAll("(?i)\\.gz$", "");
+                    if (!dl.startsWith("http")) continue;
+                    String fName = o.optString("SubFileName", o.optString("MovieReleaseName", "OpenSubtitles #" + (i + 1))).trim();
+                    if (fName.length() > 50) fName = fName.substring(0, 50) + "…";
+                    int dlCnt = 0;
+                    try { dlCnt = Integer.parseInt(o.optString("SubDownloadsCnt", "0").replaceAll("\\D", "")); } catch (Exception ignored) {}
+                    String fetchUrl = "http://127.0.0.1:" + PORT + "/api/subtitles/fetch?provider=opensubtitles&url=" + URLEncoder.encode(dl, "UTF-8");
+
+                    JSONObject tr = new JSONObject();
+                    tr.put("id", "osrest-" + i);
+                    tr.put("provider", "opensubtitles");
+                    tr.put("providerLabel", "OpenSubtitles");
+                    tr.put("lang", "he");
+                    tr.put("release", fName);
+                    tr.put("label", "🌐 OpenSubtitles — " + fName + (dlCnt > 0 ? (" (" + dlCnt + " הורדות)") : ""));
+                    tr.put("url", fetchUrl);
+                    tr.put("rawUrl", dl);
+                    tr.put("downloads", dlCnt);
+                    tr.put("score", 5000 + Math.min(2000, dlCnt) + (fName.toLowerCase(Locale.US).contains("web") ? 400 : 0));
+                    list.add(tr);
+                }
+            } catch (Exception ignored) {
+            }
+            return list;
+        });
+
+        // 3. Stremio OpenSubtitles v3 (Hebrew + English for AI)
+        Future<JSONObject> stremioFuture = executor.submit(() -> {
+            JSONObject bundle = new JSONObject();
+            JSONArray hebArr = new JSONArray();
+            JSONArray engArr = new JSONArray();
+            try {
+                String targetId = "series".equals(itemType) ? (imdbId + ":" + season + ":" + episode) : imdbId;
+                String u = "https://opensubtitles-v3.strem.io/subtitles/" + itemType + "/" + URLEncoder.encode(targetId, "UTF-8") + ".json";
+                Map<String, String> hdrs = new HashMap<>();
+                hdrs.put("User-Agent", USER_AGENT);
+                String raw = new String(httpGetBytes(u, hdrs, 4200), StandardCharsets.UTF_8).trim();
+                JSONObject root = new JSONObject(raw);
+                JSONArray subs = root.optJSONArray("subtitles");
+                if (subs != null) {
+                    int hCnt = 0;
+                    int eCnt = 0;
+                    for (int i = 0; i < subs.length(); i++) {
+                        JSONObject s = subs.optJSONObject(i);
+                        if (s == null) continue;
+                        String lang = s.optString("lang", "").toLowerCase(Locale.US);
+                        String sUrl = s.optString("url", "");
+                        if (!sUrl.startsWith("http")) continue;
+                        if ((lang.equals("heb") || lang.equals("he")) && hCnt < 5) {
+                            hCnt++;
+                            String fetchUrl = "http://127.0.0.1:" + PORT + "/api/subtitles/fetch?provider=stremio&url=" + URLEncoder.encode(sUrl, "UTF-8");
+                            JSONObject tr = new JSONObject();
+                            tr.put("id", "stremio-heb-" + hCnt);
+                            tr.put("provider", "stremio");
+                            tr.put("providerLabel", "Stremio Subs");
+                            tr.put("lang", "he");
+                            tr.put("release", "גרסה #" + hCnt);
+                            tr.put("label", "📺 Stremio Subs — עברית גרסה #" + hCnt);
+                            tr.put("url", fetchUrl);
+                            tr.put("rawUrl", sUrl);
+                            tr.put("score", 3000 - (hCnt * 10));
+                            hebArr.put(tr);
+                        } else if ((lang.equals("eng") || lang.equals("en")) && eCnt < 3) {
+                            eCnt++;
+                            JSONObject etr = new JSONObject();
+                            etr.put("id", "stremio-eng-" + eCnt);
+                            etr.put("lang", "en");
+                            etr.put("url", sUrl);
+                            engArr.put(etr);
+                        }
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                bundle.put("heb", hebArr);
+                bundle.put("eng", engArr);
+            } catch (Exception ignored) {
+            }
+            return bundle;
+        });
+
+        List<JSONObject> mergedHeb = new ArrayList<>();
+        JSONArray engList = new JSONArray();
+        try {
+            List<JSONObject> wList = wizdomFuture.get(4600, TimeUnit.MILLISECONDS);
+            if (wList != null) mergedHeb.addAll(wList);
+        } catch (Exception ignored) {
+        }
+        try {
+            List<JSONObject> oList = osRestFuture.get(4600, TimeUnit.MILLISECONDS);
+            if (oList != null) mergedHeb.addAll(oList);
+        } catch (Exception ignored) {
+        }
+        try {
+            JSONObject stBundle = stremioFuture.get(4600, TimeUnit.MILLISECONDS);
+            if (stBundle != null) {
+                JSONArray sHeb = stBundle.optJSONArray("heb");
+                if (sHeb != null) {
+                    for (int i = 0; i < sHeb.length(); i++) {
+                        JSONObject item = sHeb.optJSONObject(i);
+                        if (item != null) mergedHeb.add(item);
+                    }
+                }
+                JSONArray sEng = stBundle.optJSONArray("eng");
+                if (sEng != null) engList = sEng;
+            }
+        } catch (Exception ignored) {
+        }
+
+        Collections.sort(mergedHeb, (a, b) -> Integer.compare(b.optInt("score", 0), a.optInt("score", 0)));
+        JSONArray finalTracks = new JSONArray();
+        for (JSONObject tr : mergedHeb) {
+            finalTracks.put(tr);
+        }
+
+        JSONObject resp = new JSONObject();
+        try {
+            resp.put("ok", true);
+            resp.put("count", finalTracks.length());
+            resp.put("tracks", finalTracks);
+            resp.put("englishTracks", engList);
+        } catch (Exception ignored) {
+        }
+        String respStr = resp.toString();
+        if (finalTracks.length() > 0) {
+            subtitleProvidersCache.put(cacheKey, new CachedItem(now, respStr));
+        }
+        return respStr;
+    }
+
+    private void handleSubtitleProviders(OutputStream out, Map<String, String> params) throws Exception {
+        String type = getOrDefault(params, "type", "movie").trim();
+        String imdbId = getOrDefault(params, "imdb_id", getOrDefault(params, "id", "")).trim();
+        String season = getOrDefault(params, "season", "1").trim();
+        String episode = getOrDefault(params, "episode", "1").trim();
+        String jsonStr = fetchSubtitleProvidersSync(type, imdbId, season, episode);
+        sendResponse(out, 200, "application/json; charset=utf-8", jsonStr.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public String fetchSubtitleTextSync(String rawUrl) {
+        if (rawUrl == null || !rawUrl.startsWith("http")) return "";
+        try {
+            Map<String, String> hdrs = new HashMap<>();
+            hdrs.put("User-Agent", USER_AGENT);
+            byte[] raw = httpGetBytes(rawUrl, hdrs, 7000);
+            if (raw == null || raw.length == 0) return "";
+
+            // 1. Unzip if PK ZIP (Wizdom.xyz returns .zip containing .srt!)
+            if (raw.length >= 4 && raw[0] == 0x50 && raw[1] == 0x4B && raw[2] == 0x03 && raw[3] == 0x04) {
+                try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(raw))) {
+                    ZipEntry ze;
+                    byte[] bestEntry = null;
+                    while ((ze = zis.getNextEntry()) != null) {
+                        if (ze.isDirectory()) continue;
+                        String zName = ze.getName().toLowerCase(Locale.US);
+                        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = zis.read(buf)) != -1) {
+                            baos.write(buf, 0, n);
+                        }
+                        byte[] entryBytes = baos.toByteArray();
+                        if (zName.endsWith(".srt") || zName.endsWith(".vtt") || zName.endsWith(".sub")) {
+                            bestEntry = entryBytes;
+                            break;
+                        } else if (bestEntry == null && entryBytes.length > 50) {
+                            bestEntry = entryBytes;
+                        }
+                    }
+                    if (bestEntry != null) {
+                        raw = bestEntry;
+                    }
+                }
+            } else if (raw.length >= 2 && (raw[0] & 0xFF) == 0x1F && (raw[1] & 0xFF) == 0x8B) {
+                raw = gunzip(raw);
+            }
+
+            // 2. Decode UTF-8 vs Windows-1255 (Israeli SRT standard)
+            String utf8 = new String(raw, StandardCharsets.UTF_8);
+            if (containsHebrew(utf8) && !utf8.contains("\uFFFD")) {
+                return utf8;
+            }
+            try {
+                String win1255 = new String(raw, Charset.forName("windows-1255"));
+                if (containsHebrew(win1255)) {
+                    return win1255;
+                }
+            } catch (Exception ignored) {
+            }
+            return utf8;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private static boolean containsHebrew(String s) {
+        if (s == null) return false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '\u0590' && c <= '\u05FF') return true;
+        }
+        return false;
+    }
+
+    private void handleSubtitleFetch(OutputStream out, Map<String, String> params) throws Exception {
+        String url = getOrDefault(params, "url", "").trim();
+        String srtText = fetchSubtitleTextSync(url);
+        if (srtText.isEmpty()) {
+            sendResponse(out, 404, "text/plain; charset=utf-8", "".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        sendResponse(out, 200, "text/plain; charset=utf-8", srtText.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private String httpPostForm(String urlStr, String formBody, Map<String, String> headers, int timeoutMs) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            URL url = new URL(urlStr);
+            conn = (HttpURLConnection) url.openConnection();
+            conn.setConnectTimeout(timeoutMs);
+            conn.setReadTimeout(timeoutMs);
+            conn.setUseCaches(false);
+            conn.setDoOutput(true);
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+            for (Map.Entry<String, String> e : headers.entrySet()) {
+                conn.setRequestProperty(e.getKey(), e.getValue());
+            }
+            byte[] payload = formBody.getBytes(StandardCharsets.UTF_8);
+            try (OutputStream os = conn.getOutputStream()) {
+                os.write(payload);
+                os.flush();
+            }
+            int status = conn.getResponseCode();
+            InputStream in = (status >= 200 && status < 400) ? conn.getInputStream() : conn.getErrorStream();
+            if (in == null) return "";
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            int n;
+            while ((n = in.read(chunk)) != -1) buf.write(chunk, 0, n);
+            return new String(buf.toByteArray(), StandardCharsets.UTF_8);
+        } finally {
+            if (conn != null) conn.disconnect();
         }
     }
 

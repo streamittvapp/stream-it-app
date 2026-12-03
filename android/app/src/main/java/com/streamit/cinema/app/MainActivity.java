@@ -30,13 +30,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 public class MainActivity extends BridgeActivity {
-    private static final String INSTALLED_APP_VERSION = "9.9.6";
-    private static final String INSTALLED_NATIVE_APK_VERSION = "9.9.6";
+    private static final String INSTALLED_APP_VERSION = "10.0.0";
+    private static final String INSTALLED_NATIVE_APK_VERSION = "10.0.0";
     private static final int VOICE_RECOGNITION_REQUEST_CODE = 9951;
+    private static final int NATIVE_PLAYER_REQUEST_CODE = 9952;
     private static final String OTA_PREFS_NAME = "streamit_ota_prefs";
     private StreamItEmbeddedServer embeddedServer;
     private volatile boolean apkUpdateInProgress = false;
     private volatile boolean voiceDialogOpen = false;
+    private volatile boolean nativePlayerOpen = false;
 
     private static class CloudHttpResponse {
         final String text;
@@ -51,6 +53,29 @@ public class MainActivity extends BridgeActivity {
     public class AndroidTvBridge {
         @JavascriptInterface
         public boolean isAndroidTv() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean hasNativePlayer() {
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean openNativePlayer(String payloadJson) {
+            if (payloadJson == null || payloadJson.trim().isEmpty()) {
+                return false;
+            }
+            runOnUiThread(() -> {
+                try {
+                    nativePlayerOpen = true;
+                    Intent intent = new Intent(MainActivity.this, NativeVideoPlayerActivity.class);
+                    intent.putExtra(NativeVideoPlayerActivity.EXTRA_PAYLOAD, payloadJson);
+                    startActivityForResult(intent, NATIVE_PLAYER_REQUEST_CODE);
+                } catch (Exception e) {
+                    nativePlayerOpen = false;
+                }
+            });
             return true;
         }
 
@@ -233,6 +258,27 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == NATIVE_PLAYER_REQUEST_CODE) {
+            nativePlayerOpen = false;
+            if (resultCode == RESULT_OK && data != null) {
+                final String finishedId = data.getStringExtra(NativeVideoPlayerActivity.RESULT_ITEM_ID);
+                final long posSec = data.getLongExtra(NativeVideoPlayerActivity.RESULT_POSITION_SEC, 0L);
+                final long durSec = data.getLongExtra(NativeVideoPlayerActivity.RESULT_DURATION_SEC, 0L);
+                runOnUiThread(() -> {
+                    try {
+                        if (getBridge() != null && getBridge().getWebView() != null) {
+                            String safeId = JSONObject.quote(finishedId != null ? finishedId : "");
+                            getBridge().getWebView().evaluateJavascript(
+                                    "(function(){ try { if(window.__onStreamItNativePlayerResult) window.__onStreamItNativePlayerResult(" + safeId + ", " + posSec + ", " + durSec + "); } catch(e){} })()",
+                                    null
+                            );
+                        }
+                    } catch (Exception ignored) {
+                    }
+                });
+            }
+            return;
+        }
         if (requestCode == VOICE_RECOGNITION_REQUEST_CODE) {
             voiceDialogOpen = false;
             if (resultCode == RESULT_OK && data != null) {
@@ -277,8 +323,8 @@ public class MainActivity extends BridgeActivity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
 
-        // Start built-in standalone 1080p stream & HLS proxy engine on 127.0.0.1:8092 inside the Streamer APK
-        embeddedServer = new StreamItEmbeddedServer();
+        // Start built-in standalone 1080p/4K Torrent + HLS + Wizdom engine on 127.0.0.1:8092 inside the Streamer APK
+        embeddedServer = new StreamItEmbeddedServer(getCacheDir());
         embeddedServer.start();
 
         // Configure WebView for 1080p Smart TV viewport, 60fps Hardware GPU Layer, and native keyboard bridge
@@ -527,7 +573,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onPause() {
-        if (!voiceDialogOpen) {
+        if (!voiceDialogOpen && !nativePlayerOpen) {
             try {
                 if (getBridge() != null && getBridge().getWebView() != null) {
                     getBridge().getWebView().evaluateJavascript(

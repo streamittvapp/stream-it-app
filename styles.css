@@ -11935,6 +11935,29 @@ body.tv-mode .netflix-row {
   transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), border-color 0.14s ease !important;
 }
 
+/* v10.0.0 Android TV 60fps Hardware Paint Optimization: eliminate heavy box-shadows & multi-layer repaints during D-Pad navigation */
+body.tv-mode .poster-card,
+body.tv-mode .episode-card,
+body.tv-mode .stream-source-card {
+  box-shadow: none !important;
+  transition: transform 0.1s ease-out, border-color 0.1s ease-out !important;
+  contain: layout style;
+}
+
+body.tv-mode .poster-card.tv-focused,
+body.tv-mode .poster-card:focus {
+  box-shadow: none !important;
+  outline: 2.5px solid #ffffff !important;
+  outline-offset: 2px !important;
+  transform: translate3d(0, -3px, 0) scale(1.04) !important;
+}
+
+body.tv-mode .stream-source-card.tv-focused,
+body.tv-mode .stream-source-card:focus {
+  outline: 2px solid #ffffff !important;
+  background: #1e293b !important;
+}
+
 
 
 

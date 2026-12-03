@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '9.9.992';
+  var APP_VERSION = '10.0.0';
 
   function isSemverStrictlyNewer(verA, verB) {
     var pa = String(verA || '').replace(/^v/i, '').split('.');
@@ -94,8 +94,10 @@
     window.__STREAMIT_V9998_BOOTED ||
     window.__STREAMIT_V9999_BOOTED ||
     window.__STREAMIT_V99991_BOOTED ||
-    window.__STREAMIT_V99992_BOOTED
+    window.__STREAMIT_V99992_BOOTED ||
+    window.__STREAMIT_V1000_BOOTED
   );
+  window.__STREAMIT_V1000_BOOTED = true;
   window.__STREAMIT_V99992_BOOTED = true;
   window.__STREAMIT_V99991_BOOTED = true;
   window.__STREAMIT_V9999_BOOTED = true;
@@ -149,7 +151,8 @@
   window.__STREAMIT_V968_BOOTED = true;
   window.__STREAMIT_V969_BOOTED = true;
   window.__STREAMIT_V970_BOOTED = true;
-  // Synchronously block any older bundled v9.7.0-v9.9.991 script from firing its DOMContentLoaded boot handler after OTA loads!
+  // Synchronously block any older bundled v9.7.0-v9.9.992 script from firing its DOMContentLoaded boot handler after OTA loads!
+  window.__STREAMIT_V99992_BOOT_DONE = true;
   window.__STREAMIT_V99991_BOOT_DONE = true;
   window.__STREAMIT_V9999_BOOT_DONE = true;
   window.__STREAMIT_V9998_BOOT_DONE = true;
@@ -234,9 +237,10 @@
   } catch (e) {}
   var TMDB_API_KEY = '3fd2be6f0c70a2a598f084ddfb75487c';
   var TMDB_BASE = 'https://api.themoviedb.org/3';
-  var TMDB_IMG_POSTER = 'https://image.tmdb.org/t/p/w500';
+  var isEarlyTvDevice = Boolean((typeof window !== 'undefined' && window.AndroidTvBridge) || (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList.contains('tv-mode-html')));
+  var TMDB_IMG_POSTER = isEarlyTvDevice ? 'https://image.tmdb.org/t/p/w342' : 'https://image.tmdb.org/t/p/w500';
   var TMDB_IMG_PROFILE = 'https://image.tmdb.org/t/p/w185';
-  var TMDB_IMG_BACKDROP = 'https://image.tmdb.org/t/p/w1280';
+  var TMDB_IMG_BACKDROP = isEarlyTvDevice ? 'https://image.tmdb.org/t/p/w780' : 'https://image.tmdb.org/t/p/w1280';
 
   // Row 1 (Always Open): Pure Genres Strip (#genreFilterStrip)
   var GENRE_FILTERS = [
@@ -7146,7 +7150,9 @@
       var homeSeries = state.manualHomeRotationActive ? rotatePoolWithSeed(allSeries, state.homeRotationSeed + 13, 14) : allSeries.slice();
 
       var seenHomeIds = {};
+      var isTvHomeLight = Boolean(window.AndroidTvBridge || (document.body && document.body.classList.contains('tv-mode')));
       var takeUniqueHomeItems = function (pool, maxCount) {
+        var effectiveMax = isTvHomeLight ? Math.min(maxCount, 12) : maxCount;
         var out = [];
         for (var idx = 0; idx < pool.length; idx++) {
           var it = pool[idx];
@@ -7155,7 +7161,7 @@
           if (seenHomeIds[key]) continue;
           seenHomeIds[key] = true;
           out.push(it);
-          if (out.length >= maxCount) break;
+          if (out.length >= effectiveMax) break;
         }
         return out;
       };
@@ -8003,17 +8009,25 @@
     var listEl = document.getElementById('detailsStreamsList');
     if (!listEl || !item) return;
 
-    var defaultCards = [
-      { mode: 'direct', badge: 'AUTO 4K UHD', name: 'נגן חכם 4K UHD / Full HD + כתוביות מסונכרנות בעברית', meta: 'בדיקה ובחירה אוטומטית במקור הטוב ביותר' },
-      { mode: 'swarm', badge: 'PIRATEBAY / YTS 4K / TELEGRAM', name: 'מאגר ThePirateBay + YTS 4K + טלגרם VOD', meta: 'איכות מקסימלית 4K UHD' },
-      { mode: 'embed1', badge: 'VIP CLOUD 4K #1', name: 'שרת ענן VIP 4K (נטפליקס / אמזון / HBO)', meta: 'אימות שידור אוטומטי' },
-      { mode: 'trailer', badge: 'YOUTUBE 4K / HD', name: 'שידור רשמי / טריילר מיוטיוב (YouTube Official)', meta: 'יוטיוב ישיר' }
-    ];
+    item._loadedStreamSources = [];
+    item._selectedNativeSource = null;
+
+    var isNativeAndroidTv = Boolean(window.AndroidTvBridge && typeof window.AndroidTvBridge.openNativePlayer === 'function');
+    var defaultCards = isNativeAndroidTv
+      ? [
+          { mode: 'direct', badge: '⚡ AUTO 4K / 1080p (ExoPlayer)', name: 'נגן Native חומרתי (אפס סנדבוקס) + כתוביות Wizdom ישראל', meta: 'טוען מקורות PirateBay / YTS / Nebula...' },
+          { mode: 'trailer', badge: 'YOUTUBE 4K / HD', name: 'טריילר / שידור רשמי מיוטיוב (YouTube Official)', meta: 'יוטיוב ישיר' }
+        ]
+      : [
+          { mode: 'direct', badge: '⚡ AUTO 1080p / 4K', name: 'שרת ענן ראשי 1080p (VidSpark) + כתוביות Wizdom ישראל', meta: 'ניגון מיידי בענן' },
+          { mode: 'embed2', badge: '☁️ MIRROR #2 (VidFast)', name: 'שרת ענן משני 1080p (VidFast — ללא סנדבוקס)', meta: 'גיבוי מהיר' },
+          { mode: 'trailer', badge: 'YOUTUBE 4K / HD', name: 'טריילר / שידור רשמי מיוטיוב (YouTube Official)', meta: 'יוטיוב ישיר' }
+        ];
 
     var renderStreamCards = function (cards) {
-      listEl.innerHTML = cards.map(function (c) {
+      listEl.innerHTML = cards.map(function (c, idx) {
         return (
-          '<button type="button" class="stream-source-card tv-focusable" data-stream-mode="' + escapeHtml(c.mode) + '" data-stream-url="' + escapeHtml(c.url || '') + '">' +
+          '<button type="button" class="stream-source-card tv-focusable" data-stream-idx="' + idx + '" data-stream-mode="' + escapeHtml(c.mode) + '" data-stream-url="' + escapeHtml(c.url || '') + '">' +
             '<div>' +
               '<span class="stream-source-badge">' + escapeHtml(c.badge) + '</span>' +
               '<div class="stream-source-name" style="margin-top:4px;">' + escapeHtml(c.name) + '</div>' +
@@ -8026,10 +8040,15 @@
       var btns = listEl.querySelectorAll('.stream-source-card');
       for (var i = 0; i < btns.length; i++) {
         btns[i].addEventListener('click', function () {
+          var cIdx = parseInt(this.getAttribute('data-stream-idx') || '-1', 10);
+          var chosenCard = (cIdx >= 0 && cards[cIdx]) ? cards[cIdx] : null;
           var m = this.getAttribute('data-stream-mode') || 'direct';
           var u = this.getAttribute('data-stream-url') || '';
-          if (u && u.indexOf('/api/telegram/stream') !== -1) {
-            state.detailsItem.streamUrl = getApiBase() + u;
+          if (state.detailsItem) {
+            state.detailsItem._selectedNativeSource = (chosenCard && chosenCard.rawSource) ? chosenCard.rawSource : null;
+            if (u && u.indexOf('/api/telegram/stream') !== -1) {
+              state.detailsItem.streamUrl = getApiBase() + u;
+            }
           }
           closeDetailsSourcesDropdown();
           startPlayback(state.detailsItem, state.activeSeason, state.activeEpisode, 0, m);
@@ -8039,40 +8058,49 @@
 
     renderStreamCards(defaultCards);
 
-    try {
-      var imdbId = await ensureImdbId(item);
-      var qUrl = getApiBase() + '/api/streams?type=' + encodeURIComponent(item.type) +
-        '&id=' + encodeURIComponent(imdbId) +
-        '&season=' + (season || 1) +
-        '&episode=' + (episode || 1) +
-        '&title=' + encodeURIComponent(item.originalTitle || item.title || '') +
-        '&title_he=' + encodeURIComponent(item.title || '') +
-        '&year=' + encodeURIComponent(item.year || '');
-      var res = await fetch(qUrl);
-      if (res.ok) {
-        var data = await res.json();
-        var streams = (data && Array.isArray(data.streams)) ? data.streams : [];
-        var dubbedOrBadStreamRe = /\b(hindi|hin|tamil|telugu|malayalam|kannada|dual[\s._-]*audio|dubbed|rus|ukr|camrip|hdcam|telesync|1xbet)\b/i;
-        var extra = [];
-        for (var s = 0; s < streams.length && extra.length < 4; s++) {
-          var st = streams[s];
-          var stTitle = String((st && (st.title || st.name || st.description)) || '');
-          if (dubbedOrBadStreamRe.test(stTitle) && item.originalLanguage !== 'hi') {
-            continue;
+    // On Android TV Streamer (embedded server on 127.0.0.1:8092), load REAL PirateBay / YTS / 1337x / Torrentio + Nebula 1080p sources!
+    if (hasLocalBackend() && item.type !== 'channel' && item.type !== 'youtube') {
+      try {
+        var imdbId = await ensureImdbId(item);
+        var tmdbClean = String(item.tmdbId || '').replace(/\D/g, '');
+        var origLang = String(item.originalLanguage || (item.isIsraeli ? 'he' : 'en')).toLowerCase();
+        var debProv = '';
+        var debKey = '';
+        try {
+          debProv = localStorage.getItem('streamit_debrid_provider') || '';
+          debKey = localStorage.getItem('streamit_debrid_key') || '';
+        } catch (eDeb) {}
+        var qUrl = getApiBase() + '/api/streams?type=' + encodeURIComponent(item.type) +
+          '&id=' + encodeURIComponent(imdbId || '') +
+          '&tmdb_id=' + encodeURIComponent(tmdbClean) +
+          '&season=' + (season || 1) +
+          '&episode=' + (episode || 1) +
+          '&orig_lang=' + encodeURIComponent(origLang) +
+          '&title=' + encodeURIComponent(item.originalTitle || item.title || '') +
+          '&year=' + encodeURIComponent(item.year || '') +
+          (debProv && debKey ? ('&debrid_provider=' + encodeURIComponent(debProv) + '&debrid_key=' + encodeURIComponent(debKey)) : '');
+        var res = await fetch(qUrl);
+        if (res.ok) {
+          var data = await res.json();
+          var streams = (data && Array.isArray(data.streams)) ? data.streams : [];
+          if (streams.length) {
+            item._loadedStreamSources = streams;
+            var realCards = streams.slice(0, 12).map(function (st) {
+              return {
+                mode: 'direct',
+                url: st.streamUrl || st.url || '',
+                badge: st.badge || st.quality || st.provider || '1080p HD',
+                name: st.title || st.provider || 'מקור שידור מאומת',
+                meta: st.meta || (st.peers ? ('👤 ' + st.peers + ' זורמים') : 'זמין כעת'),
+                rawSource: st
+              };
+            });
+            realCards.push({ mode: 'trailer', badge: 'YOUTUBE 4K / HD', name: 'טריילר / שידור רשמי מיוטיוב', meta: 'יוטיוב ישיר' });
+            renderStreamCards(realCards);
           }
-          extra.push({
-            mode: st.isDirectUrl ? 'direct' : 'swarm',
-            url: st.url || st.streamUrl || '',
-            badge: st.quality || st.provider || 'SWARM 4K',
-            name: st.title || st.name || 'מקור שידור עולמי (שפת מקור + עברית)',
-            meta: st.peers ? (st.peers + ' זורמים פעילים') : 'זמין כעת'
-          });
         }
-        if (extra.length) {
-          renderStreamCards(defaultCards.slice(0, 2).concat(extra, [defaultCards[3]]));
-        }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
   }
 
   async function ensureSeriesMetadataAndSeasons(item) {
@@ -8334,6 +8362,28 @@
     );
   }
 
+  window.__onStreamItNativePlayerResult = function (finishedId, posSec, durSec) {
+    try {
+      var pSec = Number(posSec) || 0;
+      var dSec = Number(durSec) || 0;
+      if (pSec > 10 && state.playingItem) {
+        savePlaybackProgressForCurrentItem(pSec, dSec > 0 ? dSec : 5400);
+        renderHomeScreen();
+      }
+      state.isPlayerModalOpen = false;
+      var pm = document.getElementById('playerModal');
+      if (pm) pm.classList.add('hidden');
+      if (state.playerOpenedFromDetails && state.playerReturnDetailsItem) {
+        var dm = document.getElementById('detailsModal');
+        if (dm) dm.classList.remove('hidden');
+        var playBtn = document.getElementById('detailsPlayBtn');
+        if (playBtn && typeof window.streamItFocusElement === 'function') {
+          window.streamItFocusElement(playBtn, { scroll: false });
+        }
+      }
+    } catch (eNativeCb) {}
+  };
+
   async function startPlayback(item, season, episode, startOffsetSec, forcedSourceMode) {
     if (!item) return;
     stopCurrentMedia();
@@ -8359,6 +8409,81 @@
       }
     }
     state.embedStartOffsetSec = startOffsetSec;
+
+    // STREAM IT v10.0 — 100% Native Android TV Media3 ExoPlayer Launch (Zero iframe, Zero Sandbox, Real PirateBay/YTS/Nebula + Wizdom Hebrew!)
+    var canUseNativeTvPlayer = Boolean(
+      window.AndroidTvBridge &&
+      typeof window.AndroidTvBridge.openNativePlayer === 'function' &&
+      item.type !== 'youtube' &&
+      state.activeSourceTab !== 'trailer'
+    );
+    if (canUseNativeTvPlayer) {
+      try {
+        var nativeImdbId = (item.type === 'channel') ? '' : (await ensureImdbId(item));
+        var chosenNativeSrc = item._selectedNativeSource || null;
+        item._selectedNativeSource = null;
+        var nativeStreamUrl = '';
+        var nativeSourceLabel = '';
+        var nativeIsTorrent = false;
+
+        if (item.type === 'channel') {
+          if (!item.streamUrl) {
+            for (var nbc = 0; nbc < BUILTIN_CHANNELS.length; nbc++) {
+              if (BUILTIN_CHANNELS[nbc].id === item.id || BUILTIN_CHANNELS[nbc].title === item.title) {
+                item.streamUrl = BUILTIN_CHANNELS[nbc].streamUrl;
+                break;
+              }
+            }
+          }
+          nativeStreamUrl = item.streamUrl || '';
+          if (item.id === 'il_keshet12' || String(item.channelNumber) === '12') {
+            try {
+              var freshK12Nat = await resolveKeshet12LiveM3u8();
+              if (freshK12Nat) nativeStreamUrl = freshK12Nat;
+            } catch (eK12) {}
+          }
+          nativeSourceLabel = 'LIVE HD • ' + (item.title || 'ערוץ חי');
+        } else if (chosenNativeSrc && (chosenNativeSrc.streamUrl || chosenNativeSrc.url)) {
+          nativeStreamUrl = chosenNativeSrc.streamUrl || chosenNativeSrc.url;
+          nativeSourceLabel = chosenNativeSrc.badge || chosenNativeSrc.quality || 'HD';
+          nativeIsTorrent = Boolean(chosenNativeSrc.isTorrent || nativeStreamUrl.indexOf('/api/torrent-stream') !== -1);
+        }
+
+        var debProvNat = '';
+        var debKeyNat = '';
+        try {
+          debProvNat = localStorage.getItem('streamit_debrid_provider') || '';
+          debKeyNat = localStorage.getItem('streamit_debrid_key') || '';
+        } catch (eDebNat) {}
+
+        var detailsModalNat = document.getElementById('detailsModal');
+        state.playerOpenedFromDetails = Boolean(detailsModalNat && !detailsModalNat.classList.contains('hidden') && state.detailsItem);
+        state.playerReturnDetailsItem = state.playerOpenedFromDetails ? state.detailsItem : null;
+
+        var nativePayload = {
+          id: String(item.id || ''),
+          type: item.type === 'series' ? 'series' : (item.type === 'channel' ? 'channel' : 'movie'),
+          title: String(item.title || item.originalTitle || 'STREAM IT'),
+          subtitle: item.type === 'series' ? ('עונה ' + state.activeSeason + ' • פרק ' + state.activeEpisode) : '',
+          imdbId: String(nativeImdbId || ''),
+          tmdbId: String(item.tmdbId || '').replace(/\D/g, ''),
+          season: state.activeSeason,
+          episode: state.activeEpisode,
+          origLang: String(item.originalLanguage || (item.isIsraeli ? 'he' : 'en')).toLowerCase(),
+          year: String(item.year || '').slice(0, 4),
+          startPositionSec: startOffsetSec,
+          streamUrl: nativeStreamUrl,
+          sourceLabel: nativeSourceLabel,
+          isTorrent: nativeIsTorrent,
+          sources: Array.isArray(item._loadedStreamSources) ? item._loadedStreamSources : [],
+          debridProvider: debProvNat,
+          debridKey: debKeyNat
+        };
+        if (window.AndroidTvBridge.openNativePlayer(JSON.stringify(nativePayload))) {
+          return;
+        }
+      } catch (eNativeLaunch) {}
+    }
 
     var detailsModal = document.getElementById('detailsModal');
     var wasDetailsOpen = Boolean(detailsModal && !detailsModal.classList.contains('hidden') && state.detailsItem);
@@ -9787,10 +9912,63 @@
   /**
    * Synchronized Hebrew Subtitles Engine (`rest.opensubtitles.org` + `/api/subtitles/vtt` + `opensubtitles-v3.strem.io` + Windows-1255/UTF-8 Decoder + Fast AI English->Hebrew Fallback)
    */
+  async function extractSrtFromZipUint8(u8) {
+    try {
+      // Pure-JS PKZIP Local File Header parser + native browser DecompressionStream('deflate-raw')
+      // Unpacks Wizdom.xyz Israeli Hebrew subtitle .zip files with zero external dependencies!
+      var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      var offset = 0;
+      while (offset + 30 <= u8.length) {
+        if (dv.getUint32(offset, true) !== 0x04034b50) break;
+        var method = dv.getUint16(offset + 8, true);
+        var compSize = dv.getUint32(offset + 18, true);
+        var nameLen = dv.getUint16(offset + 26, true);
+        var extraLen = dv.getUint16(offset + 28, true);
+        var nameBytes = u8.subarray(offset + 30, offset + 30 + nameLen);
+        var fName = new TextDecoder('utf-8').decode(nameBytes).toLowerCase();
+        var dataStart = offset + 30 + nameLen + extraLen;
+        if (compSize === 0) {
+          // Handle data descriptor case by scanning for next PK signature or central directory
+          var nextSig = dataStart;
+          while (nextSig + 4 <= u8.length) {
+            var sig = dv.getUint32(nextSig, true);
+            if (sig === 0x04034b50 || sig === 0x02014b50 || sig === 0x08074b50) break;
+            nextSig++;
+          }
+          compSize = nextSig - dataStart;
+        }
+        var compSlice = u8.subarray(dataStart, Math.min(u8.length, dataStart + compSize));
+        if (fName.indexOf('.srt') !== -1 || fName.indexOf('.vtt') !== -1 || fName.indexOf('.sub') !== -1) {
+          if (method === 0) {
+            return compSlice;
+          }
+          if (method === 8 && typeof DecompressionStream === 'function') {
+            var dsZip = new DecompressionStream('deflate-raw');
+            var decompZip = await new Response(new Blob([compSlice]).stream().pipeThrough(dsZip)).arrayBuffer();
+            return new Uint8Array(decompZip);
+          }
+        }
+        offset = dataStart + compSize;
+        if (offset + 16 <= u8.length && dv.getUint32(offset, true) === 0x08074b50) {
+          offset += 16;
+        }
+      }
+    } catch (eZip) {}
+    return null;
+  }
+
   async function decodeHebrewSubtitleBytes(arrayBuffer) {
     if (!arrayBuffer) return '';
     var u8 = new Uint8Array(arrayBuffer);
     if (!u8.length) return '';
+
+    // Handle PKZIP archives (e.g., Wizdom.xyz Israeli Hebrew subtitle ZIPs) transparently!
+    if (u8.length > 30 && u8[0] === 0x50 && u8[1] === 0x4b && u8[2] === 0x03 && u8[3] === 0x04) {
+      var unzipped = await extractSrtFromZipUint8(u8);
+      if (unzipped && unzipped.length) {
+        u8 = unzipped;
+      }
+    }
 
     // Handle gzip-compressed subtitle payloads (0x1f 0x8b) transparently if ever returned
     if (u8.length > 2 && u8[0] === 0x1f && u8[1] === 0x8b && typeof DecompressionStream === 'function') {
@@ -10159,13 +10337,19 @@
       } catch (e) {}
     }
 
-    // 2. Query BOTH `rest.opensubtitles.org` (VLSub REST API — 100% Israeli Hebrew coverage!) AND `opensubtitles-v3.strem.io` in parallel!
-    // Works 100% standalone on the Android TV Streamer AND Desktop Browser!
+    // 2. Query ALL 3 REAL HEBREW PROVIDERS IN PARALLEL:
+    //    1) Wizdom.xyz Israel (Top human Israeli Hebrew translations — Priority #1!)
+    //    2) rest.opensubtitles.org (VLSub REST API — Israeli Hebrew)
+    //    3) opensubtitles-v3.strem.io (Stremio Hebrew + clean English for AI fallback)
     if (imdbId && imdbId.indexOf('tt') === 0) {
       try {
         var imdbDigits = String(imdbId).replace(/\D/g, '').replace(/^0+/, '');
         var stremType = item.type === 'series' ? 'series' : 'movie';
         var targetId = stremType === 'series' ? (imdbId + ':' + sNum + ':' + eNum) : imdbId;
+
+        var wizdomUrl = stremType === 'series'
+          ? ('https://wizdom.xyz/api/search?action=by_id&imdb=' + encodeURIComponent(imdbId) + '&season=' + sNum + '&episode=' + eNum)
+          : ('https://wizdom.xyz/api/search?action=by_id&imdb=' + encodeURIComponent(imdbId));
 
         var restHebUrl = imdbDigits
           ? (stremType === 'series'
@@ -10173,21 +10357,42 @@
               : ('https://rest.opensubtitles.org/search/imdbid-' + imdbDigits + '/sublanguageid-heb'))
           : '';
 
-        var restHebArr = restHebUrl
-          ? (await fetchJsonWithTimeout(restHebUrl, { headers: { 'X-User-Agent': 'VLSub 0.10.2' } }, 3500))
-          : null;
-        if (!Array.isArray(restHebArr)) restHebArr = [];
+        var stremUrl = 'https://opensubtitles-v3.strem.io/subtitles/' + stremType + '/' + encodeURIComponent(targetId) + '.json';
 
-        var stremSubs = [];
-        try {
-          var stremUrl = 'https://opensubtitles-v3.strem.io/subtitles/' + stremType + '/' + encodeURIComponent(targetId) + '.json';
-          var osData = await fetchJsonWithTimeout(stremUrl, {}, 3500);
-          stremSubs = (osData && Array.isArray(osData.subtitles)) ? osData.subtitles : [];
-        } catch (eStrem) {}
+        var providerResults = await Promise.all([
+          fetchJsonWithTimeout(wizdomUrl, {}, 3800),
+          restHebUrl ? fetchJsonWithTimeout(restHebUrl, { headers: { 'X-User-Agent': 'VLSub 0.10.2' } }, 3800) : Promise.resolve(null),
+          fetchJsonWithTimeout(stremUrl, {}, 3800)
+        ]);
+
+        var wizdomArr = Array.isArray(providerResults[0]) ? providerResults[0] : [];
+        var restHebArr = Array.isArray(providerResults[1]) ? providerResults[1] : [];
+        var osData = providerResults[2];
+        var stremSubs = (osData && Array.isArray(osData.subtitles)) ? osData.subtitles : [];
 
         var hebTracks = [];
         var seenSubUrls = {};
 
+        // Provider #1: Wizdom.xyz Israel (Human Israeli Hebrew Translations)
+        for (var wIdx = 0; wIdx < Math.min(8, wizdomArr.length); wIdx++) {
+          var wItem = wizdomArr[wIdx];
+          if (!wItem || !wItem.id) continue;
+          var wZipUrl = 'https://wizdom.xyz/api/files/sub/' + encodeURIComponent(String(wItem.id));
+          if (seenSubUrls[wZipUrl]) continue;
+          seenSubUrls[wZipUrl] = true;
+          var wVer = String(wItem.versioname || ('גרסה #' + (wIdx + 1))).trim();
+          hebTracks.push({
+            url: wZipUrl,
+            provider: 'wizdom',
+            providerLabel: '🇮🇱 Wizdom ישראל',
+            SubFileName: wVer,
+            MovieReleaseName: wVer,
+            SubDownloadsCnt: 25000 - (wIdx * 100),
+            lang: 'heb'
+          });
+        }
+
+        // Provider #2: OpenSubtitles REST
         for (var rIdx = 0; rIdx < restHebArr.length; rIdx++) {
           var rItem = restHebArr[rIdx];
           if (!rItem) continue;
@@ -10198,6 +10403,8 @@
           seenSubUrls[dlUrl] = true;
           hebTracks.push({
             url: dlUrl,
+            provider: 'opensubtitles',
+            providerLabel: '🌐 OpenSubtitles',
             SubFileName: rItem.SubFileName || rItem.MovieReleaseName || ('heb_' + (rIdx + 1) + '.srt'),
             MovieReleaseName: rItem.MovieReleaseName || '',
             SubDownloadsCnt: rItem.SubDownloadsCnt || 0,
@@ -10205,6 +10412,7 @@
           });
         }
 
+        // Provider #3: Stremio OpenSubtitles v3
         for (var sIdx = 0; sIdx < stremSubs.length; sIdx++) {
           var sItem = stremSubs[sIdx];
           if (!sItem || !sItem.url) continue;
@@ -10212,13 +10420,15 @@
           if (l === 'heb' || l === 'he' || l.indexOf('heb') !== -1) {
             if (!seenSubUrls[sItem.url]) {
               seenSubUrls[sItem.url] = true;
-              hebTracks.push(sItem);
+              hebTracks.push(Object.assign({ provider: 'stremio', providerLabel: '📺 Stremio Subs' }, sItem));
             }
           }
         }
 
         hebTracks.sort(function (a, b) {
-          return scoreOpenSubTrack(b) - scoreOpenSubTrack(a);
+          var pa = a.provider === 'wizdom' ? 5000 : (a.provider === 'opensubtitles' ? 1000 : 0);
+          var pb = b.provider === 'wizdom' ? 5000 : (b.provider === 'opensubtitles' ? 1000 : 0);
+          return (pb + scoreOpenSubTrack(b)) - (pa + scoreOpenSubTrack(a));
         });
 
         var engTracks = stremSubs.filter(function (s) {
@@ -10228,12 +10438,13 @@
           return scoreOpenSubTrack(b) - scoreOpenSubTrack(a);
         });
 
-        for (var h = 0; h < Math.min(6, hebTracks.length); h++) {
+        for (var h = 0; h < Math.min(12, hebTracks.length); h++) {
           var hMeta = String(hebTracks[h].SubFileName || hebTracks[h].MovieReleaseName || hebTracks[h].filename || hebTracks[h].id || '');
-          var hTag = /web/i.test(hMeta) ? 'WEB-DL' : (/blu|bdrip|brrip/i.test(hMeta) ? 'BluRay' : ('גרסה #' + (h + 1)));
+          var hCleanMeta = hMeta.length > 42 ? (hMeta.slice(0, 42) + '…') : hMeta;
+          var hProv = hebTracks[h].providerLabel || '🌐 OpenSubtitles';
           state.subtitleTracks.splice(state.subtitleTracks.length - 1, 0, {
-            id: 'os-heb-' + (h + 1),
-            label: 'עברית — סנכרון ' + hTag + ' (מקור #' + (h + 1) + ')',
+            id: 'sub-' + (hebTracks[h].provider || 'os') + '-' + (h + 1),
+            label: hProv + ' — ' + (hCleanMeta || ('גרסה #' + (h + 1))),
             lang: 'he',
             url: hebTracks[h].url,
             isPal25: /25fps|\bpal\b|dvdrip/i.test(hMeta)
@@ -17997,7 +18208,8 @@
   }
 
   function bootStreamItApp() {
-    if (window.__STREAMIT_V99992_BOOT_DONE) return;
+    if (window.__STREAMIT_V1000_BOOT_DONE) return;
+    window.__STREAMIT_V1000_BOOT_DONE = true;
     window.__STREAMIT_V99992_BOOT_DONE = true;
     window.__STREAMIT_V99991_BOOT_DONE = true;
     window.__STREAMIT_V9999_BOOT_DONE = true;
