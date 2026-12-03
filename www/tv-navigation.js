@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var NAV_VERSION = '10.0.0';
+  var NAV_VERSION = '10.0.1';
   var tvViewportListenerBound = false;
 
   function isOtaVersionStrictlyNewer(verA, verB) {
@@ -3392,17 +3392,42 @@
     var activeType = document.activeElement ? (document.activeElement.getAttribute('type') || '').toLowerCase() : '';
     var isTextInput = activeTag === 'INPUT' && activeType !== 'range';
 
-    // When Virtual Keyboard is open, Backspace / Delete (8, 46, 67) deletes a character instead of closing the keyboard!
-    if (vkOpen && (key === 'Backspace' || key === 'Delete' || code === 8 || code === 46 || code === 67)) {
+    // When Virtual Keyboard is open, allow BOTH on-screen virtual keys AND physical PC/Bluetooth keyboard typing!
+    if (vkOpen) {
       var targetIn = getActiveVkInput();
       if (targetIn) {
-        e.preventDefault();
-        e.stopPropagation();
-        var curV = targetIn.value || '';
-        targetIn.value = curV.slice(0, -1);
-        dispatchInputUpdate(targetIn);
+        // Backspace / Delete (8, 46, 67) deletes a character instead of closing the keyboard
+        if (key === 'Backspace' || key === 'Delete' || code === 8 || code === 46 || code === 67) {
+          e.preventDefault();
+          e.stopPropagation();
+          var curV = targetIn.value || '';
+          targetIn.value = curV.slice(0, -1);
+          dispatchInputUpdate(targetIn);
+          return;
+        }
+        // Tab jumps smoothly from email -> password or confirms current field
+        if (key === 'Tab' || code === 9) {
+          e.preventDefault();
+          e.stopPropagation();
+          if (targetIn.id === 'authEmailInput') {
+            var nextPassTab = document.getElementById('authPasswordInput');
+            if (nextPassTab && isElementVisible(nextPassTab)) {
+              openVirtualKeyboard(nextPassTab);
+              return;
+            }
+          }
+          closeVirtualKeyboard();
+          return;
+        }
+        // Any printable physical keyboard key (English, Hebrew, digits, @, ., symbols, Space) types directly into the active input!
+        if (typeof key === 'string' && key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          e.preventDefault();
+          e.stopPropagation();
+          targetIn.value = (targetIn.value || '') + key;
+          dispatchInputUpdate(targetIn);
+          return;
+        }
       }
-      return;
     }
 
     // Support Android TV Back (4), LG webOS Back (461), Samsung Tizen Back (10009), and Escape
@@ -3463,6 +3488,28 @@
   };
 
   window.addEventListener('keydown', window.__streamItTvKeydownHandler, true);
+
+  // Allow Ctrl+V / Cmd+V paste directly into the active TV virtual keyboard input!
+  if (window.__streamItTvPasteHandler) {
+    try { window.removeEventListener('paste', window.__streamItTvPasteHandler, true); } catch (ePasteRm) {}
+  }
+  window.__streamItTvPasteHandler = function (e) {
+    var vk = document.getElementById('tvVirtualKeyboard');
+    if (!vk || vk.classList.contains('hidden')) return;
+    var targetIn = getActiveVkInput();
+    if (!targetIn) return;
+    var pasted = '';
+    try {
+      pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+    } catch (eClip) {}
+    if (pasted) {
+      e.preventDefault();
+      e.stopPropagation();
+      targetIn.value = (targetIn.value || '') + pasted.replace(/[\r\n]+/g, '');
+      dispatchInputUpdate(targetIn);
+    }
+  };
+  window.addEventListener('paste', window.__streamItTvPasteHandler, true);
 
   // Intercept Browser/WebView History `popstate` (Android 12/13/14 Predictive Back, Capacitor BridgeActivity v9.8.8+, Smart TV Browsers)
   // so pressing Back on the Streamer remote NEVER pops out of the app to the Android TV Home Launcher!
