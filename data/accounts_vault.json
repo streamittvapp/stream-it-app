@@ -132,7 +132,7 @@
     "updatedAt": "2026-12-03 15:48",
     "updatedTs": 1796305676492,
     "accountState": {
-      "updatedTs": 1796305998538,
+      "updatedTs": 1796306001832,
       "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -827,12 +827,12 @@
               "imdbId": "tt1877830",
               "tmdbId": "414906",
               "title": "הבאטמן",
-              "currentTime": 2431,
+              "currentTime": 2432,
               "duration": 10572,
               "percent": 23,
               "season": 1,
               "episode": 1,
-              "updatedAt": 1796305998538,
+              "updatedAt": 1796306001832,
               "snapshot": {
                 "id": "tt1877830",
                 "imdbId": "tt1877830",
