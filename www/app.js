@@ -16822,15 +16822,18 @@
       var passVal = passIn && passIn.value ? passIn.value.trim() : '';
 
       if (!emailVal || !passVal) {
+        var missingErr = 'נא להזין כתובת אימייל וסיסמה מאושרים.';
         if (statusMsg) {
-          statusMsg.textContent = 'נא להזין כתובת אימייל וסיסמה מאושרים.';
-          statusMsg.classList.remove('hidden');
+          statusMsg.textContent = missingErr;
+          statusMsg.classList.remove('hidden', 'status-ok');
         }
+        showCinemaToast(missingErr);
         return;
       }
 
       if (statusMsg) {
         statusMsg.classList.add('hidden');
+        statusMsg.classList.remove('status-ok');
         statusMsg.textContent = '';
       }
 
@@ -16841,10 +16844,12 @@
       try {
         var check = await verifyCloudAccountLogin(emailVal, passVal);
         if (!check.ok || !check.account) {
+          var loginErr = check.error || 'אימייל או סיסמה שגויים, או שהחשבון אינו מאושר במערכת.';
           if (statusMsg) {
-            statusMsg.textContent = check.error || 'החשבון אינו רשום או ממתין לאישור מנהל מערכת. אין הרשמה עצמאית.';
-            statusMsg.classList.remove('hidden');
+            statusMsg.textContent = loginErr;
+            statusMsg.classList.remove('hidden', 'status-ok');
           }
+          showCinemaToast(loginErr);
           return;
         }
 

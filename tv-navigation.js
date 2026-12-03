@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var NAV_VERSION = '10.0.1';
+  var NAV_VERSION = '10.0.2';
   var tvViewportListenerBound = false;
 
   function isOtaVersionStrictlyNewer(verA, verB) {
@@ -122,7 +122,7 @@
   var activeVkInput = null;
   var activeVkInputId = '';
   var vkLang = 'EN';
-  var vkRevealPass = true;
+  var vkRevealPass = false;
   var lastVkActionAt = 0;
   var heroPreviewDebounceTimer = null;
   var lastPlayerOverlayDismissedAt = 0;
@@ -2343,6 +2343,10 @@
     inputEl.removeAttribute('readonly');
     activeVkInput = inputEl;
     activeVkInputId = inputEl.id || '';
+    vkRevealPass = false;
+    if (isPasswordField(inputEl)) {
+      inputEl.setAttribute('type', 'password');
+    }
 
     var vk = ensureVirtualKeyboardDom();
     if (!vk) return;
@@ -3396,8 +3400,8 @@
     if (vkOpen) {
       var targetIn = getActiveVkInput();
       if (targetIn) {
-        // Backspace / Delete (8, 46, 67) deletes a character instead of closing the keyboard
-        if (key === 'Backspace' || key === 'Delete' || code === 8 || code === 46 || code === 67) {
+        // Backspace / Delete deletes a character instead of closing the keyboard (NEVER match keyCode 67 which is the letter 'c'!)
+        if (key === 'Backspace' || key === 'Delete' || code === 8 || (code === 46 && key !== '.')) {
           e.preventDefault();
           e.stopPropagation();
           var curV = targetIn.value || '';
@@ -3419,11 +3423,15 @@
           closeVirtualKeyboard();
           return;
         }
-        // Any printable physical keyboard key (English, Hebrew, digits, @, ., symbols, Space) types directly into the active input!
-        if (typeof key === 'string' && key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Handle Numpad Decimal (e.code === 'NumpadDecimal') or Period key safely even when OS layout is Hebrew on LTR email/password fields
+        var physChar = (typeof key === 'string' && key.length === 1) ? key : '';
+        if (!physChar && (e.code === 'NumpadDecimal' || key === 'Decimal')) {
+          physChar = '.';
+        }
+        if (physChar && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           e.stopPropagation();
-          targetIn.value = (targetIn.value || '') + key;
+          targetIn.value = (targetIn.value || '') + physChar;
           dispatchInputUpdate(targetIn);
           return;
         }
@@ -3469,10 +3477,10 @@
 
     var dir = null;
     if (key === 'ArrowUp' || code === 38 || code === 19) dir = 'up';
-    else if (key === 'ArrowDown' || code === 40 || code === 20) dir = 'down';
+    else if (key === 'ArrowDown' || code === 40 || (code === 20 && key !== 'CapsLock')) dir = 'down';
     else if (key === 'ArrowLeft' || code === 37 || code === 21) dir = 'left';
     else if (key === 'ArrowRight' || code === 39 || code === 22) dir = 'right';
-    else if (key === 'Enter' || code === 13 || code === 23 || code === 66) dir = 'select';
+    else if (key === 'Enter' || code === 13 || code === 23) dir = 'select';
 
     if (!dir) return;
 
