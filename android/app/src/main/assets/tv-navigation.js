@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var NAV_VERSION = '10.0.2';
+  var NAV_VERSION = '10.0.3';
   var tvViewportListenerBound = false;
 
   function isOtaVersionStrictlyNewer(verA, verB) {
@@ -123,6 +123,7 @@
   var activeVkInputId = '';
   var vkLang = 'EN';
   var vkRevealPass = false;
+  var lastVkInputWasPhysical = false;
   var lastVkActionAt = 0;
   var heroPreviewDebounceTimer = null;
   var lastPlayerOverlayDismissedAt = 0;
@@ -2344,6 +2345,7 @@
     activeVkInput = inputEl;
     activeVkInputId = inputEl.id || '';
     vkRevealPass = false;
+    lastVkInputWasPhysical = false;
     if (isPasswordField(inputEl)) {
       inputEl.setAttribute('type', 'password');
     }
@@ -3400,10 +3402,34 @@
     if (vkOpen) {
       var targetIn = getActiveVkInput();
       if (targetIn) {
+        // When user typed using physical keyboard (not D-Pad), pressing Enter submits/advances instead of clicking the focused virtual key!
+        if (lastVkInputWasPhysical && (key === 'Enter' || code === 13)) {
+          e.preventDefault();
+          e.stopPropagation();
+          lastVkInputWasPhysical = false;
+          if (targetIn.id === 'authEmailInput') {
+            var nextPassEnt = document.getElementById('authPasswordInput');
+            if (nextPassEnt && isElementVisible(nextPassEnt)) {
+              openVirtualKeyboard(nextPassEnt);
+              return;
+            }
+          }
+          if (targetIn.id === 'authPasswordInput') {
+            closeVirtualKeyboard();
+            var submitBtnEnt = document.getElementById('authSubmitBtn');
+            if (submitBtnEnt) {
+              submitBtnEnt.click();
+            }
+            return;
+          }
+          closeVirtualKeyboard();
+          return;
+        }
         // Backspace / Delete deletes a character instead of closing the keyboard (NEVER match keyCode 67 which is the letter 'c'!)
         if (key === 'Backspace' || key === 'Delete' || code === 8 || (code === 46 && key !== '.')) {
           e.preventDefault();
           e.stopPropagation();
+          lastVkInputWasPhysical = true;
           var curV = targetIn.value || '';
           targetIn.value = curV.slice(0, -1);
           dispatchInputUpdate(targetIn);
@@ -3431,9 +3457,14 @@
         if (physChar && !e.ctrlKey && !e.metaKey && !e.altKey) {
           e.preventDefault();
           e.stopPropagation();
+          lastVkInputWasPhysical = true;
           targetIn.value = (targetIn.value || '') + physChar;
           dispatchInputUpdate(targetIn);
           return;
+        }
+        // If user moves around virtual keys with arrows, return Enter to normal D-Pad virtual key click
+        if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight') {
+          lastVkInputWasPhysical = false;
         }
       }
     }
@@ -3513,6 +3544,7 @@
     if (pasted) {
       e.preventDefault();
       e.stopPropagation();
+      lastVkInputWasPhysical = true;
       targetIn.value = (targetIn.value || '') + pasted.replace(/[\r\n]+/g, '');
       dispatchInputUpdate(targetIn);
     }
