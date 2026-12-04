@@ -132,7 +132,7 @@
     "updatedAt": "2026-12-03 15:48",
     "updatedTs": 1796305676492,
     "accountState": {
-      "updatedTs": 1796306001832,
+      "updatedTs": 1796349009321,
       "subUsersUpdatedAt": 1795865078705,
       "deletedSubUserIds": {
         "prof-living": 1794494892845,
@@ -308,6 +308,162 @@
             "movie-662707",
             "movie-1101412"
           ],
+          "progress": {
+            "movie-1127384": {
+              "id": "movie-1127384",
+              "imdbId": "tt29516222",
+              "tmdbId": "1127384",
+              "title": "מים עמוקים",
+              "currentTime": 361,
+              "duration": 6386,
+              "percent": 6,
+              "season": 1,
+              "episode": 1,
+              "updatedAt": 1796062512066,
+              "snapshot": {
+                "id": "movie-1127384",
+                "imdbId": "tt29516222",
+                "tmdbId": "1127384",
+                "type": "movie",
+                "title": "מים עמוקים",
+                "originalTitle": "Deep Water",
+                "year": "2026",
+                "rating": "7.3",
+                "runtimeHe": "שעתיים",
+                "ageRating": "16+",
+                "overview": "מותחן אימה עם ארון אקהרט ובן קינגסלי. טיסה בינלאומית מלוס אנג'לס לשנגחאי מבצעת נחיתת חירום בלב האוקיינוס השקט עקב תקלה קשה. הניצולים נותרים מנותקים בים ועליהם להילחם על חייהם מול סכנות קטלניות במים כדי לשרוד.",
+                "poster": "https://image.tmdb.org/t/p/w500/ZWHxL2ETItcZzeVsVfs6gv3SZ7.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/szKv713FcUXx6hcfdY369vtkmzr.jpg",
+                "genres": [
+                  "horror",
+                  "thriller",
+                  "action"
+                ],
+                "genresHe": [
+                  "אימה",
+                  "מותחנים",
+                  "אקשן והרפתקאות"
+                ],
+                "seasonsCount": 0
+              }
+            },
+            "movie-1101412": {
+              "id": "movie-1101412",
+              "imdbId": "tt31192372",
+              "tmdbId": "1101412",
+              "title": "תלויה באוויר 2",
+              "currentTime": 1225,
+              "duration": 5842,
+              "percent": 21,
+              "season": 1,
+              "episode": 1,
+              "updatedAt": 1796016202787,
+              "snapshot": {
+                "id": "movie-1101412",
+                "imdbId": "tt31192372",
+                "tmdbId": "1101412",
+                "type": "movie",
+                "title": "תלויה באוויר 2",
+                "originalTitle": "Fall 2: Deadpoint",
+                "year": "2026",
+                "rating": "7.2",
+                "runtimeHe": "שעתיים",
+                "ageRating": "14+",
+                "overview": "אחר מות אחותה שיילו, ג'אקס האנטר מתיידדת עם חברתה הנועזת של שיילו – לוס, והשתיים מחליטות לבצע את \"הליכת הקרש\" המסוכנת של הר קוואן בתאילנד. כשמפולת סלעים לוכדת אותן על קרש צר בגובה 900 מטר מעל הקרקע, ג'אקס מוכרחה להתמודד עם פחדיה כדי לשרוד.",
+                "poster": "https://image.tmdb.org/t/p/w500/gp0Be4F9lnaxX8NwTLwsELdIqoF.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
+                "genres": [
+                  "thriller"
+                ],
+                "genresHe": [
+                  "מותחנים"
+                ],
+                "seasonsCount": 0
+              }
+            },
+            "tt1877830": {
+              "id": "tt1877830",
+              "imdbId": "tt1877830",
+              "tmdbId": "414906",
+              "title": "הבאטמן",
+              "currentTime": 2432,
+              "duration": 10572,
+              "percent": 23,
+              "season": 1,
+              "episode": 1,
+              "updatedAt": 1796306001832,
+              "snapshot": {
+                "id": "tt1877830",
+                "imdbId": "tt1877830",
+                "tmdbId": "414906",
+                "type": "movie",
+                "title": "הבאטמן",
+                "originalTitle": "The Batman",
+                "year": "2022",
+                "rating": "7.8",
+                "runtimeHe": "2 שעות ו-56 דק'",
+                "ageRating": "16+",
+                "overview": "בשנתו השנייה למלחמה בפשע בגות'האם סיטי, באטמן חושף שחיתות עמוקה בעיר שמתקשרת למשפחתו שלו בעודו רודף אחר רוצח סדרתי מסתורי המכונה איש החידות.",
+                "poster": "https://images.metahub.space/poster/medium/tt1877830/img",
+                "backdrop": "https://images.metahub.space/background/medium/tt1877830/img",
+                "cardBackdrop": "https://images.metahub.space/background/medium/tt1877830/img",
+                "genres": [
+                  "action",
+                  "crime",
+                  "drama"
+                ],
+                "genresHe": [
+                  "אקשן",
+                  "פשע ומסתורין",
+                  "דרמה"
+                ],
+                "seasonsCount": 0
+              }
+            },
+            "movie-361292": {
+              "id": "movie-361292",
+              "imdbId": "tt1034415",
+              "tmdbId": "361292",
+              "title": "סוספיריה",
+              "currentTime": 117,
+              "duration": 8779,
+              "percent": 3,
+              "season": 1,
+              "episode": 1,
+              "updatedAt": 1796349009297,
+              "snapshot": {
+                "id": "movie-361292",
+                "imdbId": "tt1034415",
+                "tmdbId": "361292",
+                "type": "movie",
+                "title": "סוספיריה",
+                "originalTitle": "Suspiria",
+                "year": "2018",
+                "rating": "6.9",
+                "runtimeHe": "שעתיים",
+                "ageRating": "16+",
+                "overview": "סוזי, רקדנית אמריקאית צעירה, מגיעה להבחן ללהקת מחול יוקרתית בגרמניה בדיוק כשאחת הרקדניות בלהקה נעלמת בצורה מסתורית. למרות ההתרגשות והחשש היא מצליחה להדהים את הכוריאוגרפית המסתורית והקשוחה מאדאם בלאנק, ועד מהרה הופכת להיות הרקדנית הראשית בלהקה. נדמה שסוזי מצאה את מקומה, אבל כשהיא מתחילה לשים לב לכל מיני דברים חשודים ואפלים שמתרחשים במסדרונות בית הספר למחול, היא מוצאת את עצמה נשאבת לעולם מסוכן ואלים של סודות, כוח ורוע.",
+                "poster": "https://image.tmdb.org/t/p/w342/bRpKFPb8CWKRQxVo9NzOuPPlO3Q.jpg",
+                "backdrop": "https://image.tmdb.org/t/p/w1280/k4renoGJzagylgBYWbpjQLYGAfB.jpg",
+                "cardBackdrop": "https://image.tmdb.org/t/p/w500/k4renoGJzagylgBYWbpjQLYGAfB.jpg",
+                "genres": [
+                  "horror",
+                  "mystery",
+                  "drama",
+                  "amazon"
+                ],
+                "genresHe": [
+                  "אימה",
+                  "מסתורין ובלשי",
+                  "דרמה",
+                  "אמזון פריים (Prime Video)"
+                ],
+                "seasonsCount": 0
+              }
+            }
+          },
           "watchlistSnapshots": {
             "tt10577736": {
               "id": "tt10577736",
@@ -746,122 +902,6 @@
               "seasonsCount": 0
             }
           },
-          "watchlistUpdatedAt": 1795865078705,
-          "progress": {
-            "movie-1127384": {
-              "id": "movie-1127384",
-              "imdbId": "tt29516222",
-              "tmdbId": "1127384",
-              "title": "מים עמוקים",
-              "currentTime": 361,
-              "duration": 6386,
-              "percent": 6,
-              "season": 1,
-              "episode": 1,
-              "updatedAt": 1796062512066,
-              "snapshot": {
-                "id": "movie-1127384",
-                "imdbId": "tt29516222",
-                "tmdbId": "1127384",
-                "type": "movie",
-                "title": "מים עמוקים",
-                "originalTitle": "Deep Water",
-                "year": "2026",
-                "rating": "7.3",
-                "runtimeHe": "שעתיים",
-                "ageRating": "16+",
-                "overview": "מותחן אימה עם ארון אקהרט ובן קינגסלי. טיסה בינלאומית מלוס אנג'לס לשנגחאי מבצעת נחיתת חירום בלב האוקיינוס השקט עקב תקלה קשה. הניצולים נותרים מנותקים בים ועליהם להילחם על חייהם מול סכנות קטלניות במים כדי לשרוד.",
-                "poster": "https://image.tmdb.org/t/p/w500/ZWHxL2ETItcZzeVsVfs6gv3SZ7.jpg",
-                "backdrop": "https://image.tmdb.org/t/p/w1280/szKv713FcUXx6hcfdY369vtkmzr.jpg",
-                "cardBackdrop": "https://image.tmdb.org/t/p/w500/szKv713FcUXx6hcfdY369vtkmzr.jpg",
-                "genres": [
-                  "horror",
-                  "thriller",
-                  "action"
-                ],
-                "genresHe": [
-                  "אימה",
-                  "מותחנים",
-                  "אקשן והרפתקאות"
-                ],
-                "seasonsCount": 0
-              }
-            },
-            "movie-1101412": {
-              "id": "movie-1101412",
-              "imdbId": "tt31192372",
-              "tmdbId": "1101412",
-              "title": "תלויה באוויר 2",
-              "currentTime": 1225,
-              "duration": 5842,
-              "percent": 21,
-              "season": 1,
-              "episode": 1,
-              "updatedAt": 1796016202787,
-              "snapshot": {
-                "id": "movie-1101412",
-                "imdbId": "tt31192372",
-                "tmdbId": "1101412",
-                "type": "movie",
-                "title": "תלויה באוויר 2",
-                "originalTitle": "Fall 2: Deadpoint",
-                "year": "2026",
-                "rating": "7.2",
-                "runtimeHe": "שעתיים",
-                "ageRating": "14+",
-                "overview": "אחר מות אחותה שיילו, ג'אקס האנטר מתיידדת עם חברתה הנועזת של שיילו – לוס, והשתיים מחליטות לבצע את \"הליכת הקרש\" המסוכנת של הר קוואן בתאילנד. כשמפולת סלעים לוכדת אותן על קרש צר בגובה 900 מטר מעל הקרקע, ג'אקס מוכרחה להתמודד עם פחדיה כדי לשרוד.",
-                "poster": "https://image.tmdb.org/t/p/w500/gp0Be4F9lnaxX8NwTLwsELdIqoF.jpg",
-                "backdrop": "https://image.tmdb.org/t/p/w1280/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
-                "cardBackdrop": "https://image.tmdb.org/t/p/w500/nGau0KBOaRILSK5MqFcuTfv7GMl.jpg",
-                "genres": [
-                  "thriller"
-                ],
-                "genresHe": [
-                  "מותחנים"
-                ],
-                "seasonsCount": 0
-              }
-            },
-            "tt1877830": {
-              "id": "tt1877830",
-              "imdbId": "tt1877830",
-              "tmdbId": "414906",
-              "title": "הבאטמן",
-              "currentTime": 2432,
-              "duration": 10572,
-              "percent": 23,
-              "season": 1,
-              "episode": 1,
-              "updatedAt": 1796306001832,
-              "snapshot": {
-                "id": "tt1877830",
-                "imdbId": "tt1877830",
-                "tmdbId": "414906",
-                "type": "movie",
-                "title": "הבאטמן",
-                "originalTitle": "The Batman",
-                "year": "2022",
-                "rating": "7.8",
-                "runtimeHe": "2 שעות ו-56 דק'",
-                "ageRating": "16+",
-                "overview": "בשנתו השנייה למלחמה בפשע בגות'האם סיטי, באטמן חושף שחיתות עמוקה בעיר שמתקשרת למשפחתו שלו בעודו רודף אחר רוצח סדרתי מסתורי המכונה איש החידות.",
-                "poster": "https://images.metahub.space/poster/medium/tt1877830/img",
-                "backdrop": "https://images.metahub.space/background/medium/tt1877830/img",
-                "cardBackdrop": "https://images.metahub.space/background/medium/tt1877830/img",
-                "genres": [
-                  "action",
-                  "crime",
-                  "drama"
-                ],
-                "genresHe": [
-                  "אקשן",
-                  "פשע ומסתורין",
-                  "דרמה"
-                ],
-                "seasonsCount": 0
-              }
-            }
-          },
           "deletedProgressIds": {
             "27": 1794432189831,
             "278": 1794686259883,
@@ -913,12 +953,13 @@
             "tt43612870": 1794432217226,
             "movie-1568027": 1794432217226,
             "series-1568027": 1794432217226,
+            "tt4565380": 1794698934882,
             "tt8190688": 1794432225027,
             "tt1745960": 1794432225027,
-            "tt6263850": 1794686262083,
             "tt10577736": 1794698937513,
             "movie-103913": 1794698937513,
             "series-103913": 1794698937513,
+            "tt6263850": 1794686262083,
             "movie-1560520": 1794686257036,
             "tt32333324": 1794686257036,
             "series-1560520": 1794686257036,
@@ -936,7 +977,6 @@
             "series-1413": 1794686264301,
             "tt1844624": 1794686264301,
             "movie-1413": 1794686264301,
-            "tt4565380": 1794698934882,
             "movie-301528": 1794698933987,
             "tt1979376": 1794698933987,
             "series-301528": 1794698933987,
@@ -1002,54 +1042,53 @@
             "series-96677": 1795134759260,
             "tt2531336": 1795134759260,
             "movie-96677": 1795134759260,
+            "movie-1127384": 1795740906389,
+            "tt29516222": 1795740906389,
+            "series-1127384": 1795740906389,
             "movie-662707": 1795741291231,
             "tt1742179": 1795741291231,
             "series-662707": 1795741291231,
             "movie-48650": 1795977303392,
             "tt1263750": 1795977303392,
-            "series-48650": 1795977303392,
-            "movie-1127384": 1795740906389,
-            "tt29516222": 1795740906389,
-            "series-1127384": 1795740906389
+            "series-48650": 1795977303392
           },
-          "progressClearedAt": 1794432225027
+          "progressClearedAt": 1794432225027,
+          "watchlistUpdatedAt": 1795865078705
         },
         "prof-1794166536010": {
           "watchlist": [],
+          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
-          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166543582": {
           "watchlist": [],
+          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
-          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166553435": {
           "watchlist": [],
+          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
-          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166559616": {
           "watchlist": [],
+          "progress": {},
           "watchlistSnapshots": {},
           "watchlistUpdatedAt": 0,
-          "progress": {},
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
         "prof-1794166564722": {
           "watchlist": [],
-          "watchlistSnapshots": {},
-          "watchlistUpdatedAt": 0,
           "progress": {
             "27": {
               "id": "27",
@@ -1211,6 +1250,8 @@
               }
             }
           },
+          "watchlistSnapshots": {},
+          "watchlistUpdatedAt": 0,
           "deletedProgressIds": {},
           "progressClearedAt": 0
         },
